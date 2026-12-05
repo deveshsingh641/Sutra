@@ -12,13 +12,18 @@ import React, {
 } from "react";
 import startupsData from "@/data/startups.json";
 import { DEFAULT_EMAIL_TEMPLATE, type TonePreset } from "@/lib/emailComposer";
-import { rankFoundersForUser } from "@/lib/matcher";
+import { isUserProfileEmpty, rankFoundersForUser } from "@/lib/matcher";
 import {
   outreachReducer,
   previewPastChatMatches,
   withComputedFacts,
   type WorkspaceState,
 } from "@/lib/outreachReducer";
+import {
+  buildWorkspaceSearch,
+  parseWorkspaceRoute,
+  type WorkspaceTab,
+} from "@/lib/routing";
 import {
   ACTIVE_MODE_KEY,
   createDefaultSchedule,
@@ -39,14 +44,7 @@ import type {
   UserProfile,
 } from "@/types";
 
-export type WorkspaceTab =
-  | "overview"
-  | "onboarding"
-  | "directory"
-  | "messages"
-  | "pipeline"
-  | "templates"
-  | "email-lab";
+export type { WorkspaceTab };
 
 export interface SessionAttachment {
   fileName: string;
@@ -132,6 +130,7 @@ interface OutreachContextValue {
   toast: { id: number; text: string; tone: "info" | "success" | "warn" } | null;
   showToast: (text: string, tone?: "info" | "success" | "warn") => void;
   dismissToast: () => void;
+  hasSavedProgress: boolean;
 }
 
 const OutreachContext = createContext<OutreachContextValue | null>(null);
@@ -170,6 +169,7 @@ export function OutreachProvider({ children }: { children: React.ReactNode }) {
   } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastCounterRef = useRef(0);
+  const isPopStateRef = useRef(false);
 
   const dismissToast = useCallback(() => {
     if (toastTimerRef.current) {
@@ -208,6 +208,12 @@ export function OutreachProvider({ children }: { children: React.ReactNode }) {
     Promise.resolve().then(() => {
       if (!active) return;
       try {
+        const initialRoute = parseWorkspaceRoute(window.location.search);
+        if (initialRoute.viewMode === "workspace") {
+          setViewMode(initialRoute.viewMode);
+          setActiveTab(initialRoute.activeTab);
+        }
+
         const storedMode = localStorage.getItem(ACTIVE_MODE_KEY);
         const targetMode: AppMode = storedMode === "demo" ? "demo" : "real";
         const primaryRaw = localStorage.getItem(STORAGE_KEYS[targetMode]);
@@ -286,6 +292,39 @@ export function OutreachProvider({ children }: { children: React.ReactNode }) {
       active = false;
     };
   }, [records]);
+
+  // Sync URL query params (?view=workspace&tab=...) and handle browser Back/Forward
+  useEffect(() => {
+    if (!hydrated) return;
+    const onPopState = () => {
+      const route = parseWorkspaceRoute(window.location.search);
+      isPopStateRef.current = true;
+      setViewMode(route.viewMode);
+      setActiveTab(route.activeTab);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const targetSearch = buildWorkspaceSearch(viewMode, activeTab);
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      return;
+    }
+    if (window.location.search !== targetSearch) {
+      window.history.pushState(
+        null,
+        "",
+        `${window.location.pathname}${targetSearch}`
+      );
+    }
+  }, [hydrated, viewMode, activeTab]);
+
+  const hasSavedProgress =
+    hydrated &&
+    (!isUserProfileEmpty(state.profile) || Object.keys(state.drafts).length > 0);
 
   // Persist current mode state separately (`sutra_state_real_v2` vs `sutra_state_demo_v2`)
   useEffect(() => {
@@ -493,6 +532,7 @@ export function OutreachProvider({ children }: { children: React.ReactNode }) {
         toast,
         showToast,
         dismissToast,
+        hasSavedProgress,
       }}
     >
       {children}
