@@ -2,10 +2,12 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
 } from "react";
 import startupsData from "@/data/startups.json";
@@ -127,6 +129,9 @@ interface OutreachContextValue {
   setSessionAttachment: (att: SessionAttachment | null) => void;
   storageNotice: { type: "saved" | "error" | "recovered"; text: string } | null;
   dismissStorageNotice: () => void;
+  toast: { id: number; text: string; tone: "info" | "success" | "warn" } | null;
+  showToast: (text: string, tone?: "info" | "success" | "warn") => void;
+  dismissToast: () => void;
 }
 
 const OutreachContext = createContext<OutreachContextValue | null>(null);
@@ -158,6 +163,39 @@ export function OutreachProvider({ children }: { children: React.ReactNode }) {
     type: "saved" | "error" | "recovered";
     text: string;
   } | null>(null);
+  const [toast, setToast] = useState<{
+    id: number;
+    text: string;
+    tone: "info" | "success" | "warn";
+  } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastCounterRef = useRef(0);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
+  const showToast = useCallback(
+    (text: string, tone: "info" | "success" | "warn" = "success") => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      const id = ++toastCounterRef.current;
+      setToast({ id, text, tone });
+      toastTimerRef.current = setTimeout(() => {
+        setToast((prev) => (prev?.id === id ? null : prev));
+      }, 3200);
+    },
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const rankedFounders = useMemo(
     () => rankFoundersForUser(state.profile, records),
@@ -452,6 +490,9 @@ export function OutreachProvider({ children }: { children: React.ReactNode }) {
         setSessionAttachment,
         storageNotice,
         dismissStorageNotice: () => setStorageNotice(null),
+        toast,
+        showToast,
+        dismissToast,
       }}
     >
       {children}

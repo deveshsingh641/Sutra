@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   FileText,
@@ -10,12 +11,14 @@ import {
   Kanban,
   LayoutTemplate,
   Mail,
+  Search,
   ShieldCheck,
   Sparkles,
   Users,
   X,
 } from "lucide-react";
 import { useOutreach, type WorkspaceTab } from "@/context/OutreachContext";
+import { CommandPalette } from "./CommandPalette";
 import { OverviewPanel } from "./OverviewPanel";
 import { OnboardingPanel } from "./OnboardingPanel";
 import { DirectoryView } from "./DirectoryView";
@@ -50,8 +53,22 @@ export function WorkspaceShell() {
     drafts,
     storageNotice,
     dismissStorageNotice,
+    toast,
+    dismissToast,
   } = useOutreach();
   const [collapsed, setCollapsed] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const draftCount = Object.values(drafts).filter((d) => d.status === "draft").length;
   const contactedCount = Object.values(drafts).filter(
@@ -75,6 +92,14 @@ export function WorkspaceShell() {
         </button>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Open quick jump search"
+            className="p-1.5 rounded-lg border border-black/10 text-[#14171C]/75 hover:bg-[#F3F5F8] cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5" />
+          </button>
           <span
             className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
               appMode === "demo"
@@ -129,7 +154,21 @@ export function WorkspaceShell() {
           </div>
 
           {!collapsed && (
-            <div className="px-1.5">
+            <div className="px-1.5 space-y-2">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#FAFBFD] border border-black/10 text-xs text-[#14171C]/65 hover:border-[#0032FF]/40 hover:text-[#14171C] transition cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-1.5 truncate">
+                  <Search className="w-3.5 h-3.5 text-[#0032FF] shrink-0" />
+                  Quick Jump...
+                </span>
+                <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-black/10 text-[#14171C]/60">
+                  ⌘K
+                </kbd>
+              </button>
+
               <div
                 className={`rounded-xl border px-2.5 py-2 text-[11px] flex items-center justify-between gap-2 ${
                   appMode === "demo"
@@ -283,6 +322,28 @@ export function WorkspaceShell() {
         {activeTab === "templates" && <TemplateView key={appMode} />}
         {activeTab === "email-lab" && <EmailLabView key={appMode} />}
       </main>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+
+      {/* Workspace Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-14 md:top-5 right-4 z-50 animate-fade-up max-w-sm rounded-xl bg-[#14171C] text-white px-3.5 py-2.5 shadow-xl border border-white/15 flex items-center gap-2.5 text-xs"
+        >
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="flex-1">{toast.text}</span>
+          <button
+            type="button"
+            onClick={dismissToast}
+            aria-label="Dismiss notification"
+            className="p-0.5 rounded hover:bg-white/10 text-white/70 hover:text-white cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Mobile Bottom Navigation */}
       <nav

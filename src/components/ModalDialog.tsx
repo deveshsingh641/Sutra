@@ -42,6 +42,11 @@ export function ModalDialog({
     const timer = requestAnimationFrame(() => {
       const container = containerRef.current;
       if (!container) return;
+      const autoTarget = container.querySelector<HTMLElement>("[data-autofocus]");
+      if (autoTarget) {
+        autoTarget.focus();
+        return;
+      }
       const focusables = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
       if (focusables[0]) focusables[0].focus();
     });
