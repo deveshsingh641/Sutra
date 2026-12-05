@@ -12,20 +12,54 @@
     "city": "Bengaluru",
     "foundedYear": 2023,
     "whyWorkHere": "Rare opportunity in India to work on full-stack LLM pretraining, voice synthesis (Bulbul), and population-scale multilingual AI.",
-    "techStack": ["Python", "PyTorch", "CUDA", "Distributed Systems", "Voice AI", "LLMs"],
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "CUDA",
+      "Distributed Systems",
+      "Voice AI",
+      "LLMs"
+    ],
     "education": [
-      { "school": "IIT Delhi", "degree": "B.Tech, Electrical Engineering" },
-      { "school": "Carnegie Mellon University", "degree": "M.S. & Ph.D., Electrical & Computer Engineering" }
+      {
+        "school": "IIT Delhi",
+        "degree": "B.Tech, Electrical Engineering"
+      },
+      {
+        "school": "Carnegie Mellon University",
+        "degree": "M.S. & Ph.D., Electrical & Computer Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder", "company": "Sarvam AI", "period": "2023 – Present", "location": "Bengaluru" },
-      { "role": "Chief Mentor, Nilekani Centre", "company": "AI4Bharat (IIT Madras)", "period": "2021 – 2023", "location": "Chennai" },
-      { "role": "Chief Product Manager & Biometric Architect", "company": "UIDAI (Aadhaar)", "period": "2009 – 2016", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder",
+        "company": "Sarvam AI",
+        "period": "2023 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Chief Mentor, Nilekani Centre",
+        "company": "AI4Bharat (IIT Madras)",
+        "period": "2021 – 2023",
+        "location": "Chennai"
+      },
+      {
+        "role": "Chief Product Manager & Biometric Architect",
+        "company": "UIDAI (Aadhaar)",
+        "period": "2009 – 2016",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Indian Languages AI", "Population-Scale Systems", "Open Weights", "Deep Tech"],
+    "interests": [
+      "Indian Languages AI",
+      "Population-Scale Systems",
+      "Open Weights",
+      "Deep Tech"
+    ],
     "sourceUrl": "https://www.sarvam.ai",
     "avatarInitials": "VR",
-    "accentHue": "#0032FF"
+    "accentHue": "#0032FF",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "sarvam-pratyush",
@@ -40,20 +74,54 @@
     "city": "Bengaluru",
     "foundedYear": 2023,
     "whyWorkHere": "Work directly with AI4Bharat and OpenHathi pioneers shipping sovereign foundation models from India.",
-    "techStack": ["Python", "PyTorch", "NLP", "Speech Models", "Rust", "MLOps"],
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "NLP",
+      "Speech Models",
+      "Rust",
+      "MLOps"
+    ],
     "education": [
-      { "school": "IIT Bombay", "degree": "B.Tech, Electrical Engineering" },
-      { "school": "ETH Zurich", "degree": "Ph.D., Computer Engineering" }
+      {
+        "school": "IIT Bombay",
+        "degree": "B.Tech, Electrical Engineering"
+      },
+      {
+        "school": "ETH Zurich",
+        "degree": "Ph.D., Computer Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder", "company": "Sarvam AI", "period": "2023 – Present", "location": "Bengaluru" },
-      { "role": "Co-Founder", "company": "AI4Bharat & OpenHathi", "period": "2020 – 2023", "location": "Chennai" },
-      { "role": "Principal Researcher & Adjunct Faculty", "company": "Microsoft Research India / IIT Madras", "period": "2016 – 2023", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder",
+        "company": "Sarvam AI",
+        "period": "2023 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Co-Founder",
+        "company": "AI4Bharat & OpenHathi",
+        "period": "2020 – 2023",
+        "location": "Chennai"
+      },
+      {
+        "role": "Principal Researcher & Adjunct Faculty",
+        "company": "Microsoft Research India / IIT Madras",
+        "period": "2016 – 2023",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Research to Production", "Multilingual LLMs", "AI Education", "Open Source"],
+    "interests": [
+      "Research to Production",
+      "Multilingual LLMs",
+      "AI Education",
+      "Open Source"
+    ],
     "sourceUrl": "https://www.sarvam.ai",
     "avatarInitials": "PK",
-    "accentHue": "#1D4ED8"
+    "accentHue": "#1D4ED8",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "composio-soham",
@@ -68,17 +136,39 @@
     "city": "Bengaluru",
     "foundedYear": 2024,
     "whyWorkHere": "Fast-shipping global devtool built out of Bengaluru solving the hardest reliability layer for AI agents.",
-    "techStack": ["TypeScript", "Python", "Next.js", "AI Agents", "MCP", "APIs"],
+    "techStack": [
+      "TypeScript",
+      "Python",
+      "Next.js",
+      "AI Agents",
+      "MCP",
+      "APIs"
+    ],
     "education": [
-      { "school": "IIT Bombay", "degree": "B.Tech, Computer Science & Engineering", "year": "2017" }
+      {
+        "school": "IIT Bombay",
+        "degree": "B.Tech, Computer Science & Engineering",
+        "year": "2017"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Composio", "period": "2024 – Present", "location": "Bengaluru / SF" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Composio",
+        "period": "2024 – Present",
+        "location": "Bengaluru / SF"
+      }
     ],
-    "interests": ["Agentic AI", "Developer Tools", "Open Source", "API Infrastructure"],
+    "interests": [
+      "Agentic AI",
+      "Developer Tools",
+      "Open Source",
+      "API Infrastructure"
+    ],
     "sourceUrl": "https://composio.dev",
     "avatarInitials": "SG",
-    "accentHue": "#4338CA"
+    "accentHue": "#4338CA",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "composio-karan",
@@ -93,17 +183,39 @@
     "city": "Bengaluru",
     "foundedYear": 2024,
     "whyWorkHere": "High developer velocity, open-source community adoption, and direct ownership over SDKs and agent runtimes.",
-    "techStack": ["TypeScript", "Python", "Docker", "Kubernetes", "AI Agents", "SDKs"],
+    "techStack": [
+      "TypeScript",
+      "Python",
+      "Docker",
+      "Kubernetes",
+      "AI Agents",
+      "SDKs"
+    ],
     "education": [
-      { "school": "IIT Bombay", "degree": "B.Tech, Computer Science & Engineering", "year": "2017" }
+      {
+        "school": "IIT Bombay",
+        "degree": "B.Tech, Computer Science & Engineering",
+        "year": "2017"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder", "company": "Composio", "period": "2024 – Present", "location": "Bengaluru / SF" }
+      {
+        "role": "Co-Founder",
+        "company": "Composio",
+        "period": "2024 – Present",
+        "location": "Bengaluru / SF"
+      }
     ],
-    "interests": ["Developer Experience", "Open Source", "Agent Tooling", "Systems Engineering"],
+    "interests": [
+      "Developer Experience",
+      "Open Source",
+      "Agent Tooling",
+      "Systems Engineering"
+    ],
     "sourceUrl": "https://composio.dev",
     "avatarInitials": "KV",
-    "accentHue": "#3B82F6"
+    "accentHue": "#3B82F6",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "bolna-maitreya",
@@ -119,17 +231,38 @@
     "city": "Bengaluru",
     "foundedYear": 2024,
     "whyWorkHere": "Early-stage YC-backed voice AI team tackling real-time low-latency telephony and vernacular voice orchestration.",
-    "techStack": ["Python", "WebRTC", "FastAPI", "Voice AI", "LLMs", "TypeScript"],
+    "techStack": [
+      "Python",
+      "WebRTC",
+      "FastAPI",
+      "Voice AI",
+      "LLMs",
+      "TypeScript"
+    ],
     "education": [
-      { "school": "IIT Delhi", "degree": "Engineering" }
+      {
+        "school": "IIT Delhi",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Founder & CEO", "company": "Bolna AI", "period": "2024 – Present", "location": "Bengaluru" }
+      {
+        "role": "Founder & CEO",
+        "company": "Bolna AI",
+        "period": "2024 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Voice AI", "Real-Time Audio", "Emerging Markets", "Open Source"],
+    "interests": [
+      "Voice AI",
+      "Real-Time Audio",
+      "Emerging Markets",
+      "Open Source"
+    ],
     "sourceUrl": "https://www.bolna.ai",
     "avatarInitials": "MW",
-    "accentHue": "#0284C7"
+    "accentHue": "#0284C7",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "bolna-prateek",
@@ -145,18 +278,43 @@
     "city": "Bengaluru",
     "foundedYear": 2024,
     "whyWorkHere": "Learn high-throughput distributed voice pipelines from an engineer who scaled systems at BrowserStack, Zomato, and Tata 1mg.",
-    "techStack": ["Python", "Go", "WebSockets", "Redis", "Voice AI", "React"],
+    "techStack": [
+      "Python",
+      "Go",
+      "WebSockets",
+      "Redis",
+      "Voice AI",
+      "React"
+    ],
     "education": [
-      { "school": "Engineering Graduate (India)", "degree": "Computer Science & Systems" }
+      {
+        "school": "Engineering Graduate (India)",
+        "degree": "Computer Science & Systems"
+      }
     ],
     "experience": [
-      { "role": "Founder & CTO", "company": "Bolna AI", "period": "2024 – Present", "location": "Bengaluru" },
-      { "role": "Engineering", "company": "BrowserStack / Zomato / Tata 1mg", "period": "Prior", "location": "India" }
+      {
+        "role": "Founder & CTO",
+        "company": "Bolna AI",
+        "period": "2024 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Engineering",
+        "company": "BrowserStack / Zomato / Tata 1mg",
+        "period": "Prior",
+        "location": "India"
+      }
     ],
-    "interests": ["Low-Latency Systems", "Voice Agents", "Developer Infrastructure"],
+    "interests": [
+      "Low-Latency Systems",
+      "Voice Agents",
+      "Developer Infrastructure"
+    ],
     "sourceUrl": "https://www.bolna.ai",
     "avatarInitials": "PS",
-    "accentHue": "#0369A1"
+    "accentHue": "#0369A1",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "cardboard-saksham",
@@ -172,17 +330,38 @@
     "city": "Bengaluru",
     "foundedYear": 2025,
     "whyWorkHere": "Day-zero YC W26 product engineering blending WebAssembly, browser media pipelines, and multimodal AI agents.",
-    "techStack": ["TypeScript", "React", "Next.js", "WebAssembly", "FFmpeg", "AI Agents"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "WebAssembly",
+      "FFmpeg",
+      "AI Agents"
+    ],
     "education": [
-      { "school": "BITS Pilani", "degree": "B.E., Computer Science" }
+      {
+        "school": "BITS Pilani",
+        "degree": "B.E., Computer Science"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Cardboard (Usecardboard)", "period": "2025 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Cardboard (Usecardboard)",
+        "period": "2025 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Creative AI Tools", "Browser Performance", "Video Editing", "Consumer AI"],
+    "interests": [
+      "Creative AI Tools",
+      "Browser Performance",
+      "Video Editing",
+      "Consumer AI"
+    ],
     "sourceUrl": "https://www.ycombinator.com/companies",
     "avatarInitials": "SA",
-    "accentHue": "#2563EB"
+    "accentHue": "#2563EB",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "cardboard-ishan",
@@ -198,18 +377,44 @@
     "city": "Bengaluru",
     "foundedYear": 2025,
     "whyWorkHere": "Work with a self-taught systems & browser-performance engineer shipping consumer AI in the browser.",
-    "techStack": ["TypeScript", "WebCodecs", "WebGL", "React", "Python", "Multimodal AI"],
+    "techStack": [
+      "TypeScript",
+      "WebCodecs",
+      "WebGL",
+      "React",
+      "Python",
+      "Multimodal AI"
+    ],
     "education": [
-      { "school": "Self-Taught Engineer", "degree": "Browser Systems & Graphics" }
+      {
+        "school": "Self-Taught Engineer",
+        "degree": "Browser Systems & Graphics"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CTO", "company": "Cardboard (Usecardboard)", "period": "2025 – Present", "location": "Bengaluru" },
-      { "role": "Frontend Systems Engineer", "company": "HackerRank", "period": "Prior", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CTO",
+        "company": "Cardboard (Usecardboard)",
+        "period": "2025 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Frontend Systems Engineer",
+        "company": "HackerRank",
+        "period": "Prior",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Browser Engineering", "Self-Taught Builders", "Creative Tools", "Design Engineering"],
+    "interests": [
+      "Browser Engineering",
+      "Self-Taught Builders",
+      "Creative Tools",
+      "Design Engineering"
+    ],
     "sourceUrl": "https://www.ycombinator.com/companies",
     "avatarInitials": "IS",
-    "accentHue": "#1E40AF"
+    "accentHue": "#1E40AF",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "ramain-vansh",
@@ -225,17 +430,36 @@
     "city": "Bengaluru",
     "foundedYear": 2025,
     "whyWorkHere": "Tiny YC W26 team pushing the frontier of computer-use agents and browser/desktop automation.",
-    "techStack": ["Python", "TypeScript", "Computer-Use Agents", "Playwright", "Vision LLMs"],
+    "techStack": [
+      "Python",
+      "TypeScript",
+      "Computer-Use Agents",
+      "Playwright",
+      "Vision LLMs"
+    ],
     "education": [
-      { "school": "IIT Delhi", "degree": "B.Tech" }
+      {
+        "school": "IIT Delhi",
+        "degree": "B.Tech"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder", "company": "RamAIn", "period": "2025 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder",
+        "company": "RamAIn",
+        "period": "2025 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Computer-Use Agents", "Browser Automation", "Autonomous Workflows"],
+    "interests": [
+      "Computer-Use Agents",
+      "Browser Automation",
+      "Autonomous Workflows"
+    ],
     "sourceUrl": "https://www.ycombinator.com/companies",
     "avatarInitials": "VR",
-    "accentHue": "#4F46E5"
+    "accentHue": "#4F46E5",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "ressl-abhishek",
@@ -251,17 +475,36 @@
     "city": "Bengaluru",
     "foundedYear": 2025,
     "whyWorkHere": "Solve hard agent evaluation, reliability benchmarking, and enterprise CRM workflow automation from day one.",
-    "techStack": ["Python", "TypeScript", "Next.js", "LLM Evals", "AI Agents"],
+    "techStack": [
+      "Python",
+      "TypeScript",
+      "Next.js",
+      "LLM Evals",
+      "AI Agents"
+    ],
     "education": [
-      { "school": "IIT Bombay", "degree": "Engineering" }
+      {
+        "school": "IIT Bombay",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder", "company": "Ressl AI", "period": "2025 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder",
+        "company": "Ressl AI",
+        "period": "2025 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Agent Evals", "Enterprise AI", "Benchmarking"],
+    "interests": [
+      "Agent Evals",
+      "Enterprise AI",
+      "Benchmarking"
+    ],
     "sourceUrl": "https://www.ycombinator.com/companies",
     "avatarInitials": "AE",
-    "accentHue": "#3730A3"
+    "accentHue": "#3730A3",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "redapto-anirudh",
@@ -277,18 +520,42 @@
     "city": "Bengaluru",
     "foundedYear": 2025,
     "whyWorkHere": "Work with a former Coinbase GenAI platform builder shipping self-improving enterprise agents.",
-    "techStack": ["Python", "TypeScript", "RAG", "AI Agents", "PostgreSQL"],
+    "techStack": [
+      "Python",
+      "TypeScript",
+      "RAG",
+      "AI Agents",
+      "PostgreSQL"
+    ],
     "education": [
-      { "school": "BITS Pilani", "degree": "Engineering" }
+      {
+        "school": "BITS Pilani",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Founder & CEO", "company": "Redapto", "period": "2025 – Present", "location": "Bengaluru" },
-      { "role": "GenAI Platform Engineering", "company": "Coinbase", "period": "Prior", "location": "Remote" }
+      {
+        "role": "Founder & CEO",
+        "company": "Redapto",
+        "period": "2025 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "GenAI Platform Engineering",
+        "company": "Coinbase",
+        "period": "Prior",
+        "location": "Remote"
+      }
     ],
-    "interests": ["Self-Improving AI", "GenAI Infrastructure", "Customer Operations"],
+    "interests": [
+      "Self-Improving AI",
+      "GenAI Infrastructure",
+      "Customer Operations"
+    ],
     "sourceUrl": "https://www.ycombinator.com/companies",
     "avatarInitials": "AP",
-    "accentHue": "#1D4ED8"
+    "accentHue": "#1D4ED8",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "adalat-arghya",
@@ -304,17 +571,37 @@
     "city": "New Delhi",
     "foundedYear": 2024,
     "whyWorkHere": "High-impact civic tech using speech AI and legal LLMs across live Indian courtrooms.",
-    "techStack": ["Python", "Speech-to-Text", "NLP", "React", "FastAPI"],
+    "techStack": [
+      "Python",
+      "Speech-to-Text",
+      "NLP",
+      "React",
+      "FastAPI"
+    ],
     "education": [
-      { "school": "IIIT Hyderabad", "degree": "B.Tech & M.S." }
+      {
+        "school": "IIIT Hyderabad",
+        "degree": "B.Tech & M.S."
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CTO", "company": "Adalat AI", "period": "2024 – Present", "location": "New Delhi" }
+      {
+        "role": "Co-Founder & CTO",
+        "company": "Adalat AI",
+        "period": "2024 – Present",
+        "location": "New Delhi"
+      }
     ],
-    "interests": ["AI for Social Impact", "LegalTech", "Speech Recognition", "Civic Infrastructure"],
+    "interests": [
+      "AI for Social Impact",
+      "LegalTech",
+      "Speech Recognition",
+      "Civic Infrastructure"
+    ],
     "sourceUrl": "https://www.adalat.ai",
     "avatarInitials": "AB",
-    "accentHue": "#0F766E"
+    "accentHue": "#0F766E",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "efficient-samrath",
@@ -330,17 +617,36 @@
     "city": "Bengaluru",
     "foundedYear": 2025,
     "whyWorkHere": "Hardcore RL environments and AI pretraining research right out of Bengaluru.",
-    "techStack": ["Python", "PyTorch", "Reinforcement Learning", "CUDA", "Distributed Training"],
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "Reinforcement Learning",
+      "CUDA",
+      "Distributed Training"
+    ],
     "education": [
-      { "school": "AI Research Background", "degree": "Machine Learning & RL" }
+      {
+        "school": "AI Research Background",
+        "degree": "Machine Learning & RL"
+      }
     ],
     "experience": [
-      { "role": "Founder", "company": "Efficient Computation Inc.", "period": "2025 – Present", "location": "Bengaluru" }
+      {
+        "role": "Founder",
+        "company": "Efficient Computation Inc.",
+        "period": "2025 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Reinforcement Learning", "Pretraining", "Scientific AI"],
+    "interests": [
+      "Reinforcement Learning",
+      "Pretraining",
+      "Scientific AI"
+    ],
     "sourceUrl": "https://www.ycombinator.com/companies",
     "avatarInitials": "SC",
-    "accentHue": "#312E81"
+    "accentHue": "#312E81",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "portkey-rohit",
@@ -355,19 +661,50 @@
     "city": "Bengaluru",
     "foundedYear": 2023,
     "whyWorkHere": "Open-source TypeScript AI gateway used by thousands of AI engineering teams globally.",
-    "techStack": ["TypeScript", "Node.js", "Next.js", "LLM Observability", "Cloudflare Workers", "Open Source"],
+    "techStack": [
+      "TypeScript",
+      "Node.js",
+      "Next.js",
+      "LLM Observability",
+      "Cloudflare Workers",
+      "Open Source"
+    ],
     "education": [
-      { "school": "Engineering Graduate", "degree": "Computer Science" }
+      {
+        "school": "Engineering Graduate",
+        "degree": "Computer Science"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Portkey AI", "period": "2023 – Present", "location": "Bengaluru / SF" },
-      { "role": "Product Lead", "company": "Pepper Content", "period": "Prior", "location": "India" },
-      { "role": "Founder", "company": "Framebench (Acquired by Freshworks)", "period": "Prior", "location": "India" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Portkey AI",
+        "period": "2023 – Present",
+        "location": "Bengaluru / SF"
+      },
+      {
+        "role": "Product Lead",
+        "company": "Pepper Content",
+        "period": "Prior",
+        "location": "India"
+      },
+      {
+        "role": "Founder",
+        "company": "Framebench (Acquired by Freshworks)",
+        "period": "Prior",
+        "location": "India"
+      }
     ],
-    "interests": ["LLMOps", "Open Source", "Developer Tools", "Edge Computing"],
+    "interests": [
+      "LLMOps",
+      "Open Source",
+      "Developer Tools",
+      "Edge Computing"
+    ],
     "sourceUrl": "https://portkey.ai",
     "avatarInitials": "RA",
-    "accentHue": "#0032FF"
+    "accentHue": "#0032FF",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "truefoundry-nikunj",
@@ -382,18 +719,44 @@
     "city": "Bengaluru",
     "foundedYear": 2021,
     "whyWorkHere": "Deep Kubernetes, GPU orchestration, and GenAI infrastructure built by ex-Meta ML engineers.",
-    "techStack": ["Python", "Kubernetes", "Go", "TypeScript", "MLOps", "vLLM"],
+    "techStack": [
+      "Python",
+      "Kubernetes",
+      "Go",
+      "TypeScript",
+      "MLOps",
+      "vLLM"
+    ],
     "education": [
-      { "school": "UC Berkeley", "degree": "Computer Science & ML Research" }
+      {
+        "school": "UC Berkeley",
+        "degree": "Computer Science & ML Research"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "TrueFoundry", "period": "2021 – Present", "location": "Bengaluru / SF" },
-      { "role": "Machine Learning Engineer", "company": "Meta (Facebook)", "period": "Prior", "location": "Menlo Park" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "TrueFoundry",
+        "period": "2021 – Present",
+        "location": "Bengaluru / SF"
+      },
+      {
+        "role": "Machine Learning Engineer",
+        "company": "Meta (Facebook)",
+        "period": "Prior",
+        "location": "Menlo Park"
+      }
     ],
-    "interests": ["MLOps", "Kubernetes", "LLM Inference", "Cloud Infrastructure"],
+    "interests": [
+      "MLOps",
+      "Kubernetes",
+      "LLM Inference",
+      "Cloud Infrastructure"
+    ],
     "sourceUrl": "https://www.truefoundry.com",
     "avatarInitials": "NB",
-    "accentHue": "#2563EB"
+    "accentHue": "#2563EB",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "signoz-pranay",
@@ -409,17 +772,38 @@
     "city": "Bengaluru",
     "foundedYear": 2021,
     "whyWorkHere": "True open-source engineering culture building ClickHouse-backed logs, traces, and metrics at scale.",
-    "techStack": ["Go", "TypeScript", "React", "ClickHouse", "OpenTelemetry", "Open Source"],
+    "techStack": [
+      "Go",
+      "TypeScript",
+      "React",
+      "ClickHouse",
+      "OpenTelemetry",
+      "Open Source"
+    ],
     "education": [
-      { "school": "IIT Madras", "degree": "Engineering" }
+      {
+        "school": "IIT Madras",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "SigNoz", "period": "2021 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "SigNoz",
+        "period": "2021 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Open Source", "Observability", "OpenTelemetry", "Developer Tools"],
+    "interests": [
+      "Open Source",
+      "Observability",
+      "OpenTelemetry",
+      "Developer Tools"
+    ],
     "sourceUrl": "https://signoz.io",
     "avatarInitials": "PP",
-    "accentHue": "#EA580C"
+    "accentHue": "#EA580C",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "signoz-ankit",
@@ -435,17 +819,38 @@
     "city": "Bengaluru",
     "foundedYear": 2021,
     "whyWorkHere": "Work closely with an IIT Delhi systems founder on high-throughput Go + ClickHouse telemetry pipelines.",
-    "techStack": ["Go", "ClickHouse", "Kubernetes", "TypeScript", "React", "Open Source"],
+    "techStack": [
+      "Go",
+      "ClickHouse",
+      "Kubernetes",
+      "TypeScript",
+      "React",
+      "Open Source"
+    ],
     "education": [
-      { "school": "IIT Delhi", "degree": "Engineering" }
+      {
+        "school": "IIT Delhi",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CTO", "company": "SigNoz", "period": "2021 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CTO",
+        "company": "SigNoz",
+        "period": "2021 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Distributed Systems", "Open Source", "Databases", "Observability"],
+    "interests": [
+      "Distributed Systems",
+      "Open Source",
+      "Databases",
+      "Observability"
+    ],
     "sourceUrl": "https://signoz.io",
     "avatarInitials": "AN",
-    "accentHue": "#C2410C"
+    "accentHue": "#C2410C",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "appsmith-abhishek",
@@ -460,18 +865,44 @@
     "city": "Bengaluru",
     "foundedYear": 2019,
     "whyWorkHere": "30k+ GitHub stars, strong full-stack TypeScript/React + Java codebase, and product-first culture.",
-    "techStack": ["TypeScript", "React", "Java", "Spring Boot", "MongoDB", "Open Source"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Java",
+      "Spring Boot",
+      "MongoDB",
+      "Open Source"
+    ],
     "education": [
-      { "school": "BITS Pilani", "degree": "Engineering" }
+      {
+        "school": "BITS Pilani",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Appsmith", "period": "2019 – Present", "location": "Bengaluru" },
-      { "role": "Co-Founder", "company": "Bicycle AI (YC W17)", "period": "2016 – 2018", "location": "SF / Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Appsmith",
+        "period": "2019 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Co-Founder",
+        "company": "Bicycle AI (YC W17)",
+        "period": "2016 – 2018",
+        "location": "SF / Bengaluru"
+      }
     ],
-    "interests": ["Open Source", "Developer Productivity", "Low-Code", "Product Engineering"],
+    "interests": [
+      "Open Source",
+      "Developer Productivity",
+      "Low-Code",
+      "Product Engineering"
+    ],
     "sourceUrl": "https://www.appsmith.com",
     "avatarInitials": "AN",
-    "accentHue": "#E11D48"
+    "accentHue": "#E11D48",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "hasura-tanmai",
@@ -486,17 +917,38 @@
     "city": "Bengaluru",
     "foundedYear": 2017,
     "whyWorkHere": "Iconic Bengaluru engineering company pushing compilers, GraphQL federation, and semantic data layers.",
-    "techStack": ["Haskell", "Rust", "TypeScript", "GraphQL", "PostgreSQL", "Open Source"],
+    "techStack": [
+      "Haskell",
+      "Rust",
+      "TypeScript",
+      "GraphQL",
+      "PostgreSQL",
+      "Open Source"
+    ],
     "education": [
-      { "school": "IIT Madras", "degree": "B.Tech" }
+      {
+        "school": "IIT Madras",
+        "degree": "B.Tech"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Hasura", "period": "2017 – Present", "location": "Bengaluru / SF" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Hasura",
+        "period": "2017 – Present",
+        "location": "Bengaluru / SF"
+      }
     ],
-    "interests": ["Compilers", "Open Source", "Developer Experience", "Databases"],
+    "interests": [
+      "Compilers",
+      "Open Source",
+      "Developer Experience",
+      "Databases"
+    ],
     "sourceUrl": "https://hasura.io",
     "avatarInitials": "TG",
-    "accentHue": "#0284C7"
+    "accentHue": "#0284C7",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "postman-abhinav",
@@ -511,17 +963,38 @@
     "city": "Bengaluru",
     "foundedYear": 2014,
     "whyWorkHere": "Gold standard for developer-led product growth born in Bengaluru.",
-    "techStack": ["JavaScript", "TypeScript", "Node.js", "Electron", "React", "APIs"],
+    "techStack": [
+      "JavaScript",
+      "TypeScript",
+      "Node.js",
+      "Electron",
+      "React",
+      "APIs"
+    ],
     "education": [
-      { "school": "BITS Pilani", "degree": "B.E. (Hons.), Electronics & Instrumentation" }
+      {
+        "school": "BITS Pilani",
+        "degree": "B.E. (Hons.), Electronics & Instrumentation"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Postman", "period": "2014 – Present", "location": "Bengaluru / SF" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Postman",
+        "period": "2014 – Present",
+        "location": "Bengaluru / SF"
+      }
     ],
-    "interests": ["API Design", "Developer Tools", "Product Craft", "Open Standards"],
+    "interests": [
+      "API Design",
+      "Developer Tools",
+      "Product Craft",
+      "Open Standards"
+    ],
     "sourceUrl": "https://www.postman.com",
     "avatarInitials": "AA",
-    "accentHue": "#F97316"
+    "accentHue": "#F97316",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "browserstack-ritesh",
@@ -536,17 +1009,38 @@
     "city": "Mumbai",
     "foundedYear": 2011,
     "whyWorkHere": "Profitable developer-first infrastructure giant built by IIT Bombay founders from Mumbai.",
-    "techStack": ["Node.js", "TypeScript", "Go", "Ruby", "Kubernetes", "DevTools"],
+    "techStack": [
+      "Node.js",
+      "TypeScript",
+      "Go",
+      "Ruby",
+      "Kubernetes",
+      "DevTools"
+    ],
     "education": [
-      { "school": "IIT Bombay", "degree": "B.Tech, Computer Science & Engineering" }
+      {
+        "school": "IIT Bombay",
+        "degree": "B.Tech, Computer Science & Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "BrowserStack", "period": "2011 – Present", "location": "Mumbai / SF" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "BrowserStack",
+        "period": "2011 – Present",
+        "location": "Mumbai / SF"
+      }
     ],
-    "interests": ["Developer Infrastructure", "Browser Virtualization", "AI Testing", "Bootstrapped Scale"],
+    "interests": [
+      "Developer Infrastructure",
+      "Browser Virtualization",
+      "AI Testing",
+      "Bootstrapped Scale"
+    ],
     "sourceUrl": "https://www.browserstack.com",
     "avatarInitials": "RA",
-    "accentHue": "#2563EB"
+    "accentHue": "#2563EB",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "suprsend-nikita",
@@ -561,18 +1055,43 @@
     "city": "Bengaluru",
     "foundedYear": 2022,
     "whyWorkHere": "Sharp product-led devtool team automating multi-channel customer messaging workflows.",
-    "techStack": ["Python", "TypeScript", "Next.js", "Kafka", "APIs", "SDKs"],
+    "techStack": [
+      "Python",
+      "TypeScript",
+      "Next.js",
+      "Kafka",
+      "APIs",
+      "SDKs"
+    ],
     "education": [
-      { "school": "IIT Delhi", "degree": "Engineering" }
+      {
+        "school": "IIT Delhi",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "SuprSend", "period": "2022 – Present", "location": "Bengaluru" },
-      { "role": "Product Lead", "company": "OLX People / Aasaanjobs", "period": "Prior", "location": "Mumbai / Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "SuprSend",
+        "period": "2022 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Product Lead",
+        "company": "OLX People / Aasaanjobs",
+        "period": "Prior",
+        "location": "Mumbai / Bengaluru"
+      }
     ],
-    "interests": ["Developer Tools", "Product-Led Growth", "Messaging Infrastructure"],
+    "interests": [
+      "Developer Tools",
+      "Product-Led Growth",
+      "Messaging Infrastructure"
+    ],
     "sourceUrl": "https://www.suprsend.com",
     "avatarInitials": "NN",
-    "accentHue": "#7C3AED"
+    "accentHue": "#7C3AED",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "hevo-manish",
@@ -587,17 +1106,37 @@
     "city": "Bengaluru",
     "foundedYear": 2017,
     "whyWorkHere": "Deep distributed data-streaming challenges powering thousands of global data teams from Bengaluru.",
-    "techStack": ["Java", "Python", "Kafka", "React", "TypeScript", "Snowflake"],
+    "techStack": [
+      "Java",
+      "Python",
+      "Kafka",
+      "React",
+      "TypeScript",
+      "Snowflake"
+    ],
     "education": [
-      { "school": "IIT Roorkee", "degree": "B.Tech" }
+      {
+        "school": "IIT Roorkee",
+        "degree": "B.Tech"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Hevo Data", "period": "2017 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Hevo Data",
+        "period": "2017 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Data Engineering", "Streaming Pipelines", "B2B SaaS"],
+    "interests": [
+      "Data Engineering",
+      "Streaming Pipelines",
+      "B2B SaaS"
+    ],
     "sourceUrl": "https://hevodata.com",
     "avatarInitials": "MJ",
-    "accentHue": "#0EA5E9"
+    "accentHue": "#0EA5E9",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "lambdatest-asad",
@@ -612,17 +1151,38 @@
     "city": "Noida",
     "foundedYear": 2017,
     "whyWorkHere": "Major NCR devtool success story proving world-class SaaS engineering thrives outside traditional hubs too.",
-    "techStack": ["Go", "Node.js", "React", "TypeScript", "Playwright", "AI Testing"],
+    "techStack": [
+      "Go",
+      "Node.js",
+      "React",
+      "TypeScript",
+      "Playwright",
+      "AI Testing"
+    ],
     "education": [
-      { "school": "JSS Academy of Technical Education, Noida", "degree": "B.Tech, Information Technology" }
+      {
+        "school": "JSS Academy of Technical Education, Noida",
+        "degree": "B.Tech, Information Technology"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "LambdaTest", "period": "2017 – Present", "location": "Noida / Delhi-NCR" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "LambdaTest",
+        "period": "2017 – Present",
+        "location": "Noida / Delhi-NCR"
+      }
     ],
-    "interests": ["Developer Tools", "Delhi-NCR Startups", "AI Test Automation", "Cloud Grids"],
+    "interests": [
+      "Developer Tools",
+      "Delhi-NCR Startups",
+      "AI Test Automation",
+      "Cloud Grids"
+    ],
     "sourceUrl": "https://www.lambdatest.com",
     "avatarInitials": "AK",
-    "accentHue": "#6366F1"
+    "accentHue": "#6366F1",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "sprinto-girish",
@@ -637,18 +1197,44 @@
     "city": "Bengaluru",
     "foundedYear": 2020,
     "whyWorkHere": "Second-time SaaS founders (ex-RecruiterBox exit) building one of India's sharpest B2B SaaS execution engines.",
-    "techStack": ["TypeScript", "Node.js", "React", "GraphQL", "AWS", "Security Automation"],
+    "techStack": [
+      "TypeScript",
+      "Node.js",
+      "React",
+      "GraphQL",
+      "AWS",
+      "Security Automation"
+    ],
     "education": [
-      { "school": "IIT Madras", "degree": "B.Tech + M.Tech Dual Degree" }
+      {
+        "school": "IIT Madras",
+        "degree": "B.Tech + M.Tech Dual Degree"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Sprinto", "period": "2020 – Present", "location": "Bengaluru" },
-      { "role": "Co-Founder", "company": "RecruiterBox (Acquired)", "period": "2011 – 2018", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Sprinto",
+        "period": "2020 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Co-Founder",
+        "company": "RecruiterBox (Acquired)",
+        "period": "2011 – 2018",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["B2B SaaS", "Security Automation", "Product Craft", "Workflow Automation"],
+    "interests": [
+      "B2B SaaS",
+      "Security Automation",
+      "Product Craft",
+      "Workflow Automation"
+    ],
     "sourceUrl": "https://sprinto.com",
     "avatarInitials": "GR",
-    "accentHue": "#0D9488"
+    "accentHue": "#0D9488",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "scrut-aayush",
@@ -663,18 +1249,42 @@
     "city": "Gurugram",
     "foundedYear": 2021,
     "whyWorkHere": "Fast-growing Gurugram SaaS building automated cloud security graphs and AI risk workflows.",
-    "techStack": ["TypeScript", "React", "Node.js", "Python", "AWS", "Cybersecurity"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "Python",
+      "AWS",
+      "Cybersecurity"
+    ],
     "education": [
-      { "school": "IIT Ropar", "degree": "B.Tech, Mechanical Engineering" },
-      { "school": "ISB", "degree": "PGP in Management" }
+      {
+        "school": "IIT Ropar",
+        "degree": "B.Tech, Mechanical Engineering"
+      },
+      {
+        "school": "ISB",
+        "degree": "PGP in Management"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Scrut Automation", "period": "2021 – Present", "location": "Gurugram" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Scrut Automation",
+        "period": "2021 – Present",
+        "location": "Gurugram"
+      }
     ],
-    "interests": ["Cybersecurity", "Cloud Risk", "B2B SaaS", "AI Compliance"],
+    "interests": [
+      "Cybersecurity",
+      "Cloud Risk",
+      "B2B SaaS",
+      "AI Compliance"
+    ],
     "sourceUrl": "https://www.scrut.io",
     "avatarInitials": "AG",
-    "accentHue": "#2563EB"
+    "accentHue": "#2563EB",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "atomicwork-vijay",
@@ -689,18 +1299,43 @@
     "city": "Bengaluru",
     "foundedYear": 2022,
     "whyWorkHere": "Founded by ex-Nutanix/Minjar and early Freshworks builders crafting sleek enterprise AI software.",
-    "techStack": ["TypeScript", "React", "Next.js", "Python", "AI Agents", "Slack/Teams APIs"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Python",
+      "AI Agents",
+      "Slack/Teams APIs"
+    ],
     "education": [
-      { "school": "Engineering Graduate (India)", "degree": "Computer Science" }
+      {
+        "school": "Engineering Graduate (India)",
+        "degree": "Computer Science"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Atomicwork", "period": "2022 – Present", "location": "Bengaluru / SF" },
-      { "role": "Founder", "company": "Minjar (Acquired by Nutanix)", "period": "Prior", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Atomicwork",
+        "period": "2022 – Present",
+        "location": "Bengaluru / SF"
+      },
+      {
+        "role": "Founder",
+        "company": "Minjar (Acquired by Nutanix)",
+        "period": "Prior",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Enterprise AI", "Workplace Automation", "Design-Led SaaS"],
+    "interests": [
+      "Enterprise AI",
+      "Workplace Automation",
+      "Design-Led SaaS"
+    ],
     "sourceUrl": "https://www.atomicwork.com",
     "avatarInitials": "VR",
-    "accentHue": "#4F46E5"
+    "accentHue": "#4F46E5",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "rocketlane-srikrishnan",
@@ -715,19 +1350,47 @@
     "city": "Chennai",
     "foundedYear": 2020,
     "whyWorkHere": "Serial SaaS founders (ex-Konotor/Freshworks) building high-craft collaborative workspace software from Chennai.",
-    "techStack": ["TypeScript", "React", "Node.js", "PostgreSQL", "AI Copilots"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "AI Copilots"
+    ],
     "education": [
-      { "school": "Anna University", "degree": "B.E., Computer Science" },
-      { "school": "IIM Bangalore", "degree": "PGDM" }
+      {
+        "school": "Anna University",
+        "degree": "B.E., Computer Science"
+      },
+      {
+        "school": "IIM Bangalore",
+        "degree": "PGDM"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Rocketlane", "period": "2020 – Present", "location": "Chennai" },
-      { "role": "Co-Founder", "company": "Konotor (Acquired by Freshworks)", "period": "Prior", "location": "Chennai" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Rocketlane",
+        "period": "2020 – Present",
+        "location": "Chennai"
+      },
+      {
+        "role": "Co-Founder",
+        "company": "Konotor (Acquired by Freshworks)",
+        "period": "Prior",
+        "location": "Chennai"
+      }
     ],
-    "interests": ["Chennai SaaS", "Collaborative UX", "Product Management", "B2B Workflows"],
+    "interests": [
+      "Chennai SaaS",
+      "Collaborative UX",
+      "Product Management",
+      "B2B Workflows"
+    ],
     "sourceUrl": "https://www.rocketlane.com",
     "avatarInitials": "SG",
-    "accentHue": "#7C3AED"
+    "accentHue": "#7C3AED",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "murf-ankur",
@@ -742,18 +1405,44 @@
     "city": "Bengaluru",
     "foundedYear": 2020,
     "whyWorkHere": "Combine deep speech synthesis research with rich browser-based audio studio UI.",
-    "techStack": ["Python", "PyTorch", "React", "TypeScript", "WebAudio", "Speech AI"],
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "React",
+      "TypeScript",
+      "WebAudio",
+      "Speech AI"
+    ],
     "education": [
-      { "school": "IIT Kharagpur", "degree": "Engineering" }
+      {
+        "school": "IIT Kharagpur",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Murf AI", "period": "2020 – Present", "location": "Bengaluru" },
-      { "role": "Engineering & Leadership", "company": "Goldman Sachs / Travelocity", "period": "Prior", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Murf AI",
+        "period": "2020 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Engineering & Leadership",
+        "company": "Goldman Sachs / Travelocity",
+        "period": "Prior",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Generative Audio", "Voice AI", "Media Tech", "SaaS"],
+    "interests": [
+      "Generative Audio",
+      "Voice AI",
+      "Media Tech",
+      "SaaS"
+    ],
     "sourceUrl": "https://murf.ai",
     "avatarInitials": "AE",
-    "accentHue": "#DB2777"
+    "accentHue": "#DB2777",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "invideo-sanket",
@@ -768,18 +1457,44 @@
     "city": "Mumbai",
     "foundedYear": 2017,
     "whyWorkHere": "One of India's strongest consumer AI breakout products serving millions of global creators from Mumbai.",
-    "techStack": ["TypeScript", "React", "Next.js", "Python", "WebGL", "Generative Video"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Python",
+      "WebGL",
+      "Generative Video"
+    ],
     "education": [
-      { "school": "University of Michigan - Ann Arbor", "degree": "M.S." }
+      {
+        "school": "University of Michigan - Ann Arbor",
+        "degree": "M.S."
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "InVideo", "period": "2017 – Present", "location": "Mumbai" },
-      { "role": "Founder", "company": "MassBlurb", "period": "Prior", "location": "Mumbai" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "InVideo",
+        "period": "2017 – Present",
+        "location": "Mumbai"
+      },
+      {
+        "role": "Founder",
+        "company": "MassBlurb",
+        "period": "Prior",
+        "location": "Mumbai"
+      }
     ],
-    "interests": ["Consumer AI", "Creator Economy", "Generative Video", "Growth Engineering"],
+    "interests": [
+      "Consumer AI",
+      "Creator Economy",
+      "Generative Video",
+      "Growth Engineering"
+    ],
     "sourceUrl": "https://invideo.io",
     "avatarInitials": "SS",
-    "accentHue": "#2563EB"
+    "accentHue": "#2563EB",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "topmate-ankit",
@@ -794,17 +1509,38 @@
     "city": "Bengaluru",
     "foundedYear": 2021,
     "whyWorkHere": "Intersection of career-tech, creator workflows, and high-velocity consumer product experiments.",
-    "techStack": ["Next.js", "TypeScript", "React", "Node.js", "PostgreSQL", "Tailwind CSS"],
+    "techStack": [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Tailwind CSS"
+    ],
     "education": [
-      { "school": "IIT Bombay", "degree": "Engineering" }
+      {
+        "school": "IIT Bombay",
+        "degree": "Engineering"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder", "company": "Topmate", "period": "2021 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder",
+        "company": "Topmate",
+        "period": "2021 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Career Tech", "Creator Economy", "Consumer Social", "Distribution"],
+    "interests": [
+      "Career Tech",
+      "Creator Economy",
+      "Consumer Social",
+      "Distribution"
+    ],
     "sourceUrl": "https://topmate.io",
     "avatarInitials": "AA",
-    "accentHue": "#EF4444"
+    "accentHue": "#EF4444",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "razorpay-harshil",
@@ -820,18 +1556,44 @@
     "city": "Bengaluru",
     "foundedYear": 2014,
     "whyWorkHere": "Iconic developer-first fintech built by SDSLabs alumni; gold standard for payments and banking APIs.",
-    "techStack": ["Go", "PHP", "TypeScript", "React", "Distributed Systems", "Payments"],
+    "techStack": [
+      "Go",
+      "PHP",
+      "TypeScript",
+      "React",
+      "Distributed Systems",
+      "Payments"
+    ],
     "education": [
-      { "school": "IIT Roorkee", "degree": "B.Tech (Co-founded SDSLabs)" }
+      {
+        "school": "IIT Roorkee",
+        "degree": "B.Tech (Co-founded SDSLabs)"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Razorpay", "period": "2014 – Present", "location": "Bengaluru" },
-      { "role": "Wireline Field Engineer", "company": "Schlumberger", "period": "2013 – 2014", "location": "Middle East" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Razorpay",
+        "period": "2014 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Wireline Field Engineer",
+        "company": "Schlumberger",
+        "period": "2013 – 2014",
+        "location": "Middle East"
+      }
     ],
-    "interests": ["Fintech Infrastructure", "Developer APIs", "Campus Hacker Culture", "Payments"],
+    "interests": [
+      "Fintech Infrastructure",
+      "Developer APIs",
+      "Campus Hacker Culture",
+      "Payments"
+    ],
     "sourceUrl": "https://razorpay.com",
     "avatarInitials": "HM",
-    "accentHue": "#0284C7"
+    "accentHue": "#0284C7",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "razorpay-shashank",
@@ -847,18 +1609,43 @@
     "city": "Bengaluru",
     "foundedYear": 2014,
     "whyWorkHere": "Deep payment-gateway reliability, UPI scale, and high-craft fintech engineering.",
-    "techStack": ["Go", "Java", "TypeScript", "Kubernetes", "UPI", "High Availability"],
+    "techStack": [
+      "Go",
+      "Java",
+      "TypeScript",
+      "Kubernetes",
+      "UPI",
+      "High Availability"
+    ],
     "education": [
-      { "school": "IIT Roorkee", "degree": "B.Tech (Co-founded SDSLabs)" }
+      {
+        "school": "IIT Roorkee",
+        "degree": "B.Tech (Co-founded SDSLabs)"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & MD", "company": "Razorpay", "period": "2014 – Present", "location": "Bengaluru" },
-      { "role": "Software Development Engineer", "company": "Microsoft", "period": "2012 – 2014", "location": "USA" }
+      {
+        "role": "Co-Founder & MD",
+        "company": "Razorpay",
+        "period": "2014 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Software Development Engineer",
+        "company": "Microsoft",
+        "period": "2012 – 2014",
+        "location": "USA"
+      }
     ],
-    "interests": ["Payments Engineering", "Developer Communities", "UPI Infrastructure"],
+    "interests": [
+      "Payments Engineering",
+      "Developer Communities",
+      "UPI Infrastructure"
+    ],
     "sourceUrl": "https://razorpay.com",
     "avatarInitials": "SK",
-    "accentHue": "#0369A1"
+    "accentHue": "#0369A1",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "groww-lalit",
@@ -874,19 +1661,51 @@
     "city": "Bengaluru",
     "foundedYear": 2016,
     "whyWorkHere": "Masterclass in consumer fintech simplicity, extreme mobile UX clarity, and Bharat-scale distribution.",
-    "techStack": ["Java", "React", "Next.js", "TypeScript", "Kotlin", "Kafka"],
+    "techStack": [
+      "Java",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Kotlin",
+      "Kafka"
+    ],
     "education": [
-      { "school": "IIT Bombay", "degree": "B.Tech & M.Tech, Electrical Engineering", "year": "2004" }
+      {
+        "school": "IIT Bombay",
+        "degree": "B.Tech & M.Tech, Electrical Engineering",
+        "year": "2004"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Groww", "period": "2016 – Present", "location": "Bengaluru" },
-      { "role": "Senior Product Manager", "company": "Flipkart", "period": "Prior", "location": "Bengaluru" },
-      { "role": "Engineer", "company": "Ittiam Systems", "period": "Prior", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Groww",
+        "period": "2016 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Senior Product Manager",
+        "company": "Flipkart",
+        "period": "Prior",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Engineer",
+        "company": "Ittiam Systems",
+        "period": "Prior",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Consumer Fintech", "Simple UX", "Retail Investing", "Product Craft"],
+    "interests": [
+      "Consumer Fintech",
+      "Simple UX",
+      "Retail Investing",
+      "Product Craft"
+    ],
     "sourceUrl": "https://groww.in",
     "avatarInitials": "LK",
-    "accentHue": "#10B981"
+    "accentHue": "#10B981",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "smallcase-vasanth",
@@ -901,17 +1720,38 @@
     "city": "Bengaluru",
     "foundedYear": 2015,
     "whyWorkHere": "Thoughtful product design + capital-markets APIs (Gateway) integrated across Zerodha, Groww, and Kite.",
-    "techStack": ["TypeScript", "React", "Node.js", "Python", "AWS", "Capital Markets"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "Python",
+      "AWS",
+      "Capital Markets"
+    ],
     "education": [
-      { "school": "IIT Kharagpur", "degree": "M.S., Economics" }
+      {
+        "school": "IIT Kharagpur",
+        "degree": "M.S., Economics"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Smallcase", "period": "2015 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Smallcase",
+        "period": "2015 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["WealthTech", "Design-Driven Fintech", "Economics", "APIs"],
+    "interests": [
+      "WealthTech",
+      "Design-Driven Fintech",
+      "Economics",
+      "APIs"
+    ],
     "sourceUrl": "https://www.smallcase.com",
     "avatarInitials": "VK",
-    "accentHue": "#2563EB"
+    "accentHue": "#2563EB",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "slice-rajan",
@@ -926,18 +1766,45 @@
     "city": "Bengaluru",
     "foundedYear": 2016,
     "whyWorkHere": "Obsessive consumer design, UPI speed, and rare full-stack digital banking license execution.",
-    "techStack": ["Go", "React Native", "TypeScript", "Kotlin", "UPI", "Banking Core"],
+    "techStack": [
+      "Go",
+      "React Native",
+      "TypeScript",
+      "Kotlin",
+      "UPI",
+      "Banking Core"
+    ],
     "education": [
-      { "school": "IIT Kharagpur", "degree": "B.Tech, Civil Engineering", "year": "2014" }
+      {
+        "school": "IIT Kharagpur",
+        "degree": "B.Tech, Civil Engineering",
+        "year": "2014"
+      }
     ],
     "experience": [
-      { "role": "Founder & CEO", "company": "Slice", "period": "2016 – Present", "location": "Bengaluru" },
-      { "role": "Product Team", "company": "Flipkart", "period": "Prior", "location": "Bengaluru" }
+      {
+        "role": "Founder & CEO",
+        "company": "Slice",
+        "period": "2016 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Product Team",
+        "company": "Flipkart",
+        "period": "Prior",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Consumer Banking", "Mobile Design", "Gen-Z Finance", "UPI"],
+    "interests": [
+      "Consumer Banking",
+      "Mobile Design",
+      "Gen-Z Finance",
+      "UPI"
+    ],
     "sourceUrl": "https://www.sliceit.com",
     "avatarInitials": "RB",
-    "accentHue": "#7C3AED"
+    "accentHue": "#7C3AED",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "decentro-rohit",
@@ -953,17 +1820,37 @@
     "city": "Bengaluru",
     "foundedYear": 2020,
     "whyWorkHere": "Lean API-first fintech infrastructure team solving virtual accounts, KYC, and automated payouts.",
-    "techStack": ["Python", "Go", "TypeScript", "AWS", "Banking APIs", "KYC"],
+    "techStack": [
+      "Python",
+      "Go",
+      "TypeScript",
+      "AWS",
+      "Banking APIs",
+      "KYC"
+    ],
     "education": [
-      { "school": "IIT Delhi", "degree": "B.Tech, Electronics" }
+      {
+        "school": "IIT Delhi",
+        "degree": "B.Tech, Electronics"
+      }
     ],
     "experience": [
-      { "role": "Founder & CEO", "company": "Decentro", "period": "2020 – Present", "location": "Bengaluru" }
+      {
+        "role": "Founder & CEO",
+        "company": "Decentro",
+        "period": "2020 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Fintech APIs", "Embedded Finance", "Developer Platforms"],
+    "interests": [
+      "Fintech APIs",
+      "Embedded Finance",
+      "Developer Platforms"
+    ],
     "sourceUrl": "https://decentro.tech",
     "avatarInitials": "RT",
-    "accentHue": "#0EA5E9"
+    "accentHue": "#0EA5E9",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "paasa-nitish",
@@ -979,17 +1866,36 @@
     "city": "Gurugram",
     "foundedYear": 2024,
     "whyWorkHere": "Small, fast-moving YC S24 fintech team operating out of Gurugram solving cross-border investing.",
-    "techStack": ["TypeScript", "Next.js", "Python", "PostgreSQL", "Cross-Border Rails"],
+    "techStack": [
+      "TypeScript",
+      "Next.js",
+      "Python",
+      "PostgreSQL",
+      "Cross-Border Rails"
+    ],
     "education": [
-      { "school": "Engineering & Finance", "degree": "Fintech & Global Markets" }
+      {
+        "school": "Engineering & Finance",
+        "degree": "Fintech & Global Markets"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Paasa", "period": "2024 – Present", "location": "Gurugram" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Paasa",
+        "period": "2024 – Present",
+        "location": "Gurugram"
+      }
     ],
-    "interests": ["Global Investing", "Cross-Border Fintech", "Delhi-NCR Startups"],
+    "interests": [
+      "Global Investing",
+      "Cross-Border Fintech",
+      "Delhi-NCR Startups"
+    ],
     "sourceUrl": "https://www.ycombinator.com/companies/paasa",
     "avatarInitials": "NS",
-    "accentHue": "#059669"
+    "accentHue": "#059669",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "plum-abhishek",
@@ -1004,18 +1910,43 @@
     "city": "Bengaluru",
     "foundedYear": 2019,
     "whyWorkHere": "High-craft consumer-grade B2B UX simplifying insurance claims and startup benefits.",
-    "techStack": ["TypeScript", "React", "Next.js", "Node.js", "Python", "AI Claims"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Node.js",
+      "Python",
+      "AI Claims"
+    ],
     "education": [
-      { "school": "IIT Kanpur", "degree": "B.Tech, Mechanical Engineering", "year": "2007" },
-      { "school": "Stanford Graduate School of Business", "degree": "MBA", "year": "2013" }
+      {
+        "school": "IIT Kanpur",
+        "degree": "B.Tech, Mechanical Engineering",
+        "year": "2007"
+      },
+      {
+        "school": "Stanford Graduate School of Business",
+        "degree": "MBA",
+        "year": "2013"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Plum", "period": "2019 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Plum",
+        "period": "2019 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["InsurTech", "Employee Health", "Clean Product Design"],
+    "interests": [
+      "InsurTech",
+      "Employee Health",
+      "Clean Product Design"
+    ],
     "sourceUrl": "https://www.plumhq.com",
     "avatarInitials": "AP",
-    "accentHue": "#7C3AED"
+    "accentHue": "#7C3AED",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "kodo-deepti",
@@ -1031,18 +1962,42 @@
     "city": "Mumbai",
     "foundedYear": 2019,
     "whyWorkHere": "Sharp fintech B2B automation team tackling GST compliance, payouts, and AI invoice workflows.",
-    "techStack": ["TypeScript", "React", "Python", "AWS", "Finance Automation"],
+    "techStack": [
+      "TypeScript",
+      "React",
+      "Python",
+      "AWS",
+      "Finance Automation"
+    ],
     "education": [
-      { "school": "Lady Shri Ram College (DU)", "degree": "B.A., Economics", "year": "2003" },
-      { "school": "MDI Gurgaon", "degree": "MBA, Finance & Marketing", "year": "2005" }
+      {
+        "school": "Lady Shri Ram College (DU)",
+        "degree": "B.A., Economics",
+        "year": "2003"
+      },
+      {
+        "school": "MDI Gurgaon",
+        "degree": "MBA, Finance & Marketing",
+        "year": "2005"
+      }
     ],
     "experience": [
-      { "role": "Founder & CEO", "company": "Kodo", "period": "2019 – Present", "location": "Mumbai" }
+      {
+        "role": "Founder & CEO",
+        "company": "Kodo",
+        "period": "2019 – Present",
+        "location": "Mumbai"
+      }
     ],
-    "interests": ["B2B Fintech", "Spend Automation", "Mumbai Startups"],
+    "interests": [
+      "B2B Fintech",
+      "Spend Automation",
+      "Mumbai Startups"
+    ],
     "sourceUrl": "https://www.kodo.com",
     "avatarInitials": "DS",
-    "accentHue": "#1D4ED8"
+    "accentHue": "#1D4ED8",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "zolve-raghunandan",
@@ -1057,19 +2012,47 @@
     "city": "Bengaluru",
     "foundedYear": 2020,
     "whyWorkHere": "Built by TaxiForSure's founder; complex cross-border credit underwriting and mobile fintech.",
-    "techStack": ["Java", "Kotlin", "TypeScript", "React", "Python", "Risk Systems"],
+    "techStack": [
+      "Java",
+      "Kotlin",
+      "TypeScript",
+      "React",
+      "Python",
+      "Risk Systems"
+    ],
     "education": [
-      { "school": "NIT Surathkal", "degree": "B.E., Computer Science" },
-      { "school": "IIM Ahmedabad", "degree": "PGDM" }
+      {
+        "school": "NIT Surathkal",
+        "degree": "B.E., Computer Science"
+      },
+      {
+        "school": "IIM Ahmedabad",
+        "degree": "PGDM"
+      }
     ],
     "experience": [
-      { "role": "Founder & CEO", "company": "Zolve", "period": "2020 – Present", "location": "Bengaluru" },
-      { "role": "Co-Founder", "company": "TaxiForSure (Acquired by Ola)", "period": "2011 – 2015", "location": "Bengaluru" }
+      {
+        "role": "Founder & CEO",
+        "company": "Zolve",
+        "period": "2020 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Co-Founder",
+        "company": "TaxiForSure (Acquired by Ola)",
+        "period": "2011 – 2015",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Cross-Border Fintech", "Student Credit", "Consumer Banking"],
+    "interests": [
+      "Cross-Border Fintech",
+      "Student Credit",
+      "Consumer Banking"
+    ],
     "sourceUrl": "https://zolve.com",
     "avatarInitials": "RG",
-    "accentHue": "#0032FF"
+    "accentHue": "#0032FF",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "ultrahuman-mohit",
@@ -1084,18 +2067,44 @@
     "city": "Bengaluru",
     "foundedYear": 2019,
     "whyWorkHere": "Rare Indian consumer hardware + AI health-insights brand shipping globally from Bengaluru.",
-    "techStack": ["Swift", "Kotlin", "TypeScript", "Python", "Edge AI", "Health Data"],
+    "techStack": [
+      "Swift",
+      "Kotlin",
+      "TypeScript",
+      "Python",
+      "Edge AI",
+      "Health Data"
+    ],
     "education": [
-      { "school": "PES University, Bengaluru", "degree": "B.E., Computer Science" }
+      {
+        "school": "PES University, Bengaluru",
+        "degree": "B.E., Computer Science"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Ultrahuman", "period": "2019 – Present", "location": "Bengaluru" },
-      { "role": "Co-Founder", "company": "Runnr (Merged with Zomato)", "period": "Prior", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Ultrahuman",
+        "period": "2019 – Present",
+        "location": "Bengaluru"
+      },
+      {
+        "role": "Co-Founder",
+        "company": "Runnr (Merged with Zomato)",
+        "period": "Prior",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Wearables", "Health Tech", "Consumer Hardware", "Longevity"],
+    "interests": [
+      "Wearables",
+      "Health Tech",
+      "Consumer Hardware",
+      "Longevity"
+    ],
     "sourceUrl": "https://www.ultrahuman.com",
     "avatarInitials": "MK",
-    "accentHue": "#0F172A"
+    "accentHue": "#0F172A",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "zepto-aadit",
@@ -1111,17 +2120,37 @@
     "city": "Bengaluru",
     "foundedYear": 2021,
     "whyWorkHere": "High-urgency supply-chain optimization, routing, and real-time consumer logistics at massive scale.",
-    "techStack": ["Go", "Python", "React Native", "TypeScript", "Kafka", "Logistics ML"],
+    "techStack": [
+      "Go",
+      "Python",
+      "React Native",
+      "TypeScript",
+      "Kafka",
+      "Logistics ML"
+    ],
     "education": [
-      { "school": "Stanford University", "degree": "Computer Science (Dropped Out)" }
+      {
+        "school": "Stanford University",
+        "degree": "Computer Science (Dropped Out)"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Zepto", "period": "2021 – Present", "location": "Mumbai / Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Zepto",
+        "period": "2021 – Present",
+        "location": "Mumbai / Bengaluru"
+      }
     ],
-    "interests": ["Quick Commerce", "Supply Chain Optimization", "Consumer Execution"],
+    "interests": [
+      "Quick Commerce",
+      "Supply Chain Optimization",
+      "Consumer Execution"
+    ],
     "sourceUrl": "https://www.zeptonow.com",
     "avatarInitials": "AP",
-    "accentHue": "#6D28D9"
+    "accentHue": "#6D28D9",
+    "curatedAt": "2026-12-05"
   },
   {
     "id": "jar-nishchay",
@@ -1136,16 +2165,36 @@
     "city": "Bengaluru",
     "foundedYear": 2021,
     "whyWorkHere": "Gamified UPI AutoPay loops and Bharat-first consumer fintech experimentation.",
-    "techStack": ["Kotlin", "Node.js", "TypeScript", "React", "UPI AutoPay"],
+    "techStack": [
+      "Kotlin",
+      "Node.js",
+      "TypeScript",
+      "React",
+      "UPI AutoPay"
+    ],
     "education": [
-      { "school": "Engineering Graduate", "degree": "Technology & Product" }
+      {
+        "school": "Engineering Graduate",
+        "degree": "Technology & Product"
+      }
     ],
     "experience": [
-      { "role": "Co-Founder & CEO", "company": "Jar", "period": "2021 – Present", "location": "Bengaluru" }
+      {
+        "role": "Co-Founder & CEO",
+        "company": "Jar",
+        "period": "2021 – Present",
+        "location": "Bengaluru"
+      }
     ],
-    "interests": ["Bharat Consumer Tech", "Micro-Savings", "Gamification", "UPI"],
+    "interests": [
+      "Bharat Consumer Tech",
+      "Micro-Savings",
+      "Gamification",
+      "UPI"
+    ],
     "sourceUrl": "https://www.myjar.app",
     "avatarInitials": "NA",
-    "accentHue": "#D97706"
+    "accentHue": "#D97706",
+    "curatedAt": "2026-12-05"
   }
 ]

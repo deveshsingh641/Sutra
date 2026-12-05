@@ -4,18 +4,33 @@ import type {
   RankedFounder,
   UserProfile,
 } from "@/types";
+import { KNOWN_COLLEGES, KNOWN_COMPANIES } from "./extractor";
 
 export type TonePreset = "builder" | "alumni" | "curious";
 
+export const SUPPORTED_TEMPLATE_TOKENS = [
+  "{{first_name}}",
+  "{{founder_name}}",
+  "{{startup}}",
+  "{{sector}}",
+  "{{city}}",
+  "{{ai.connection}}",
+  "{{user.name}}",
+  "{{user.college}}",
+  "{{user.headline}}",
+  "{{user.skills}}",
+  "{{target_role}}",
+] as const;
+
 export const DEFAULT_EMAIL_TEMPLATE = {
-  subject: "{{target_role}} — {{startup}} ({{user.college}})",
+  subject: "{{target_role}} — {{startup}}",
   body: `Hi {{first_name}},
 
 {{ai.connection}}
 
-I'm {{user.name}}, a {{user.headline}} at {{user.college}}. Recently I've been shipping end-to-end products with {{user.skills}}, and I'd love to bring that bias for shipping quickly to {{startup}}.
+I'm {{user.name}}, {{user.headline}}. Recently I've been working with {{user.skills}}, and I'd love to explore how I could contribute to {{startup}}.
 
-Would you be open to a brief 15-minute chat next week—or pointing me to the right engineer on your team? Happy to share links to things I've built.
+Would you be open to a brief 15-minute chat next week, or pointing me to the right person on your team? Happy to share links to my work.
 
 Best,
 {{user.name}}`,
@@ -24,7 +39,6 @@ Best,
 function lowercaseLeadingWord(text: string): string {
   const trimmed = text.trim().replace(/\.$/, "");
   if (!trimmed) return trimmed;
-  // Preserve leading acronyms or proper nouns like AI, B2B, SaaS, UPI, Indian
   if (/^(AI|B2B|SaaS|LLM|API|UPI|Indian|MLOps|OpenTelemetry|Kubernetes|GraphQL)/.test(trimmed)) {
     return trimmed;
   }
@@ -50,7 +64,10 @@ export function buildConnectionSentence(
 ): string {
   const { record, connections } = match;
   const firstName = record.founderName.split(" ")[0];
-  const eduConn = connections.find((c) => c.category === "education");
+  const exactEdu = connections.find(
+    (c) => c.category === "education" && c.points >= 25
+  );
+  const networkEdu = connections.find((c) => c.category === "education");
   const companyConn = connections.find((c) => c.category === "company");
   const skillConn = connections.find((c) => c.category === "skill");
   const interestConn = connections.find((c) => c.category === "interest");
@@ -62,34 +79,45 @@ export function buildConnectionSentence(
     )
     .slice(0, 2);
 
-  if (tone === "alumni" && eduConn) {
-    if (eduConn.points >= 25) {
-      return `Fellow ${eduConn.label} student here — I've been following how you've grown ${record.startupName} since leaving campus, especially around ${record.interests[0] ?? record.sector}.`;
-    }
-    return `Coming from ${profile.college || "an engineering background"}, I really respect how your team at ${record.startupName} has tackled ${lowercaseLeadingWord(record.tagline)}.`;
+  if (tone === "alumni" && exactEdu) {
+    return `As a fellow ${exactEdu.label} student, I came across how you've built ${record.startupName} in ${formatSectorForProse(record.sector)} and wanted to reach out.`;
+  }
+
+  if (tone === "alumni" && networkEdu && profile.college.trim()) {
+    return `Coming from ${profile.college.trim()}, I was drawn to how your team at ${record.startupName} is tackling ${lowercaseLeadingWord(record.tagline)}.`;
+  }
+
+  if (tone === "curious") {
+    const focus = record.interests[0] ?? formatSectorForProse(record.sector);
+    return `I've been exploring ${focus} and came across ${record.startupName}'s approach to ${lowercaseLeadingWord(record.tagline)}.`;
   }
 
   if (companyConn) {
-    return `Having crossed paths with the ${companyConn.label.replace(/^Ex-/, "")} ecosystem and built with ${stackSample.join(" & ") || record.techStack[0]}, what you're shipping at ${record.startupName} immediately stood out.`;
+    const cleanOrg = companyConn.label.replace(/^Ex-/, "");
+    return stackSample.length > 0
+      ? `Having spent time at ${cleanOrg} and worked with ${stackSample.join(" & ")}, what you're building at ${record.startupName} caught my attention.`
+      : `Having also spent time at ${cleanOrg}, I was interested to see what you're building at ${record.startupName}.`;
   }
 
-  if (eduConn && eduConn.points >= 25) {
-    return `I'm also from ${eduConn.label} and spend most of my time shipping ${stackSample.join(" & ") || profile.skills.slice(0, 2).join(" & ") || "full-stack AI products"} — seeing ${record.startupName}'s work on ${record.interests[0] ?? record.sector} really resonated.`;
+  if (exactEdu) {
+    return stackSample.length > 0
+      ? `I'm also at ${exactEdu.label} and spend my time building with ${stackSample.join(" & ")}, so ${record.startupName}'s work in ${formatSectorForProse(record.sector)} stood out.`
+      : `I'm also at ${exactEdu.label} and wanted to reach out after seeing ${record.startupName}'s work on ${lowercaseLeadingWord(record.tagline)}.`;
   }
 
-  if (skillConn && interestConn) {
-    return `I've been building hands-on with ${stackSample.join(" and ") || record.techStack.slice(0, 2).join(" and ")} and care deeply about ${interestConn.label}, which is why ${record.startupName}'s approach to ${formatSectorForProse(record.sector)} caught my eye.`;
+  if (skillConn && interestConn && stackSample.length > 0) {
+    return `I've been building hands-on with ${stackSample.join(" and ")} and am interested in ${interestConn.label}, which is why ${record.startupName}'s approach to ${formatSectorForProse(record.sector)} caught my eye.`;
   }
 
-  if (skillConn) {
-    return `I've been shipping production apps in ${stackSample.join(" and ") || record.techStack.slice(0, 2).join(" and ")}, and ${record.startupName}'s engineering direction in ${record.city} feels like a natural fit for how I like to build.`;
+  if (skillConn && stackSample.length > 0) {
+    return `I've been working with ${stackSample.join(" and ")}, and ${record.startupName}'s engineering work in ${record.city} feels closely aligned with my background.`;
   }
 
   if (cityConn) {
-    return `Building out of ${cityConn.label} myself, I've been following ${record.startupName}'s momentum in ${record.sector} — ${firstName}, your focus on ${record.interests[0] ?? "product execution"} stood out right away.`;
+    return `Based in ${cityConn.label} myself, I came across ${record.startupName}'s work in ${formatSectorForProse(record.sector)} — ${firstName}, your focus on ${record.interests[0] ?? "product execution"} stood out.`;
   }
 
-  return `I've been following ${record.startupName}'s work on ${lowercaseLeadingWord(record.tagline)} and would love to contribute on the engineering side.`;
+  return `I came across ${record.startupName}'s work on ${lowercaseLeadingWord(record.tagline)} and wanted to reach out about potential engineering opportunities.`;
 }
 
 export function generateFollowUpCadence(
@@ -98,27 +126,92 @@ export function generateFollowUpCadence(
   userName: string,
   originalSubject: string
 ): FollowUpDraft[] {
-  const cleanName = userName || "me";
+  const signOff = userName.trim() ? `\n\nBest,\n${userName.trim()}` : "";
   return [
     {
       day: 7,
       subject: `Re: ${originalSubject}`,
-      body: `Hi ${firstName},\n\nQuick bump on my note from last week — still excited about what you're building at ${startupName}. Happy to share a 2-minute Loom or repo link if helpful.\n\nBest,\n${cleanName}`,
+      body: `Hi ${firstName},\n\nQuick follow-up on my note from last week — still interested in what you're building at ${startupName}. Happy to share a brief walkthrough or code links if helpful.${signOff}`,
       status: "queued",
     },
     {
       day: 14,
       subject: `Re: ${originalSubject}`,
-      body: `Hi ${firstName},\n\nHope the week is going well at ${startupName}. If you're not currently looking for an engineering intern, totally understand — I'd still appreciate any quick pointer on what skills you value most for early hires.\n\nBest,\n${cleanName}`,
+      body: `Hi ${firstName},\n\nHope your week is going well at ${startupName}. If you're not currently looking for an engineering intern, completely understand — appreciate any quick pointer on what you look for in early hires.${signOff}`,
       status: "queued",
     },
     {
       day: 21,
       subject: `Re: ${originalSubject}`,
-      body: `Hi ${firstName},\n\nLast follow-up from me so I don't crowd your inbox. Wishing you and the ${startupName} team a strong quarter ahead — feel free to keep my profile handy if a full-stack/AI role opens up.\n\nWarmly,\n${cleanName}`,
+      body: `Hi ${firstName},\n\nLast follow-up from me so I don't crowd your inbox. Wishing you and the ${startupName} team a great quarter ahead.${signOff}`,
       status: "queued",
     },
   ];
+}
+
+export function syncFollowUpSubjects(
+  followUps: FollowUpDraft[],
+  newSubject: string
+): FollowUpDraft[] {
+  const clean = newSubject.trim();
+  return followUps.map((f) => ({
+    ...f,
+    subject: clean ? `Re: ${clean}` : f.subject,
+  }));
+}
+
+export function applyTemplateVars(
+  template: string,
+  match: RankedFounder,
+  profile: UserProfile,
+  connectionSentence: string
+): string {
+  const { record } = match;
+  const firstName = record.founderName.split(" ")[0];
+  const cleanName = profile.name.trim();
+  const cleanHeadline = profile.headline.trim();
+  const cleanCollege = profile.college.trim();
+  const cleanSkills = profile.skills.slice(0, 3).join(", ");
+  const cleanRole = profile.targetRoles[0]?.trim() || "Engineering Intern";
+
+  const replacements: Record<string, string> = {
+    "{{first_name}}": firstName,
+    "{{founder_name}}": record.founderName,
+    "{{startup}}": record.startupName,
+    "{{sector}}": record.sector,
+    "{{city}}": record.city,
+    "{{ai.connection}}": connectionSentence,
+    "{{user.name}}": cleanName || "[Your Name]",
+    "{{user.college}}": cleanCollege || "[Your College]",
+    "{{user.headline}}":
+      cleanHeadline || (cleanCollege ? `a student at ${cleanCollege}` : "a builder"),
+    "{{user.skills}}": cleanSkills || "software engineering",
+    "{{target_role}}": cleanRole,
+  };
+
+  let output = template;
+  for (const [token, val] of Object.entries(replacements)) {
+    output = output.split(token).join(val);
+  }
+  return output;
+}
+
+export function validateTemplate(
+  subject: string,
+  body: string
+): {
+  valid: boolean;
+  unsupportedTokens: string[];
+} {
+  const supported = new Set<string>(SUPPORTED_TEMPLATE_TOKENS);
+  const found = `${subject}\n${body}`.match(/\{\{[^}]+\}\}/g) ?? [];
+  const unsupportedTokens = Array.from(
+    new Set(found.filter((token) => !supported.has(token)))
+  );
+  return {
+    valid: unsupportedTokens.length === 0,
+    unsupportedTokens,
+  };
 }
 
 export function buildEmailDraft(
@@ -130,15 +223,39 @@ export function buildEmailDraft(
   const { record } = match;
   const firstName = record.founderName.split(" ")[0];
   const connectionSentence = buildConnectionSentence(match, profile, tone);
-  const userName = profile.name || "Aarav Sharma";
-  const userHeadline =
-    profile.headline ||
-    `${profile.degree || "B.Tech CS"} builder shipping full-stack & AI tools`;
-  const topSkills = profile.skills.slice(0, 3).join(", ") || "TypeScript, Next.js, Python";
-  const targetRole = profile.targetRoles[0] || "Founding Engineering Intern";
+  const cleanName = profile.name.trim();
+  const cleanHeadline = profile.headline.trim();
+  const cleanCollege = profile.college.trim();
+  const cleanSkills = profile.skills.slice(0, 3).join(", ");
+  const targetRole = profile.targetRoles[0]?.trim() || "Engineering Intern";
 
-  const defaultSubject = `${targetRole} — ${record.startupName} (${match.primaryConnection})`;
-  const defaultBody = `Hi ${firstName},\n\n${connectionSentence}\n\nI'm ${userName}, a ${userHeadline}${profile.college ? ` at ${profile.college}` : ""}. Recently I've been shipping end-to-end products with ${topSkills}, and I'd love to bring that bias for shipping quickly to ${record.startupName}.\n\nWould you be open to a brief 15-minute chat next week—or pointing me to the right engineer on your team? Happy to send over links to things I've built.\n\nBest,\n${userName}`;
+  const introParts: string[] = [];
+  if (cleanName) introParts.push(`I'm ${cleanName}`);
+  if (cleanHeadline) {
+    introParts.push(cleanName ? `, ${cleanHeadline}` : `I'm ${cleanHeadline}`);
+  } else if (cleanCollege) {
+    introParts.push(
+      cleanName ? `, studying at ${cleanCollege}` : `I'm a student at ${cleanCollege}`
+    );
+  }
+
+  let introSentence = "";
+  if (introParts.length > 0) {
+    introSentence = `${introParts.join("")}.`;
+  }
+  if (cleanSkills) {
+    introSentence += `${introSentence ? " " : ""}Recently I've been working with ${cleanSkills}, and I'd love to explore how I could contribute to ${record.startupName}.`;
+  } else {
+    introSentence += `${introSentence ? " " : ""}I'd love to explore how I could contribute to ${record.startupName}.`;
+  }
+
+  const signOff = cleanName ? `\n\nBest,\n${cleanName}` : "\n\nBest,";
+
+  const defaultSubject = match.primaryConnection
+    ? `${targetRole} — ${record.startupName}`
+    : `${targetRole} — ${record.startupName}`;
+
+  const defaultBody = `Hi ${firstName},\n\n${connectionSentence}\n\n${introSentence}\n\nWould you be open to a brief 15-minute chat next week, or pointing me to the right person on your team? Happy to share links to my work.${signOff}`;
 
   const subject = customTemplate
     ? applyTemplateVars(customTemplate.subject, match, profile, connectionSentence)
@@ -147,44 +264,119 @@ export function buildEmailDraft(
     ? applyTemplateVars(customTemplate.body, match, profile, connectionSentence)
     : defaultBody;
 
+  const nowIso = new Date().toISOString();
+
   return {
     id: `draft-${record.id}`,
     founderId: record.id,
     subject,
     body,
     aiConnectionSentence: connectionSentence,
-    attachResume: true,
+    attachResume: Boolean(profile.resumeMeta),
+    manuallyEdited: false,
+    versions: [],
     status: "draft",
-    followUps: generateFollowUpCadence(firstName, record.startupName, userName, subject),
-    updatedAt: new Date().toISOString(),
+    previewStatus: "none",
+    notes: "",
+    followUps: generateFollowUpCadence(firstName, record.startupName, cleanName, subject),
+    activityHistory: [
+      {
+        id: `act-${Date.now()}`,
+        timestamp: nowIso,
+        type: "draft_created",
+        detail: `Generated ${tone} draft for ${record.founderName} (${record.startupName}).`,
+      },
+    ],
+    updatedAt: nowIso,
   };
 }
 
-export function applyTemplateVars(
-  template: string,
+export function updateDraftTonePreservingEdits(
+  existing: EmailDraft,
   match: RankedFounder,
   profile: UserProfile,
-  connectionSentence: string
-): string {
-  const { record } = match;
-  const firstName = record.founderName.split(" ")[0];
-  const replacements: Record<string, string> = {
-    "{{first_name}}": firstName,
-    "{{founder_name}}": record.founderName,
-    "{{startup}}": record.startupName,
-    "{{sector}}": record.sector,
-    "{{city}}": record.city,
-    "{{ai.connection}}": connectionSentence,
-    "{{user.name}}": profile.name || "Your Name",
-    "{{user.college}}": profile.college || "your university",
-    "{{user.headline}}": profile.headline || "full-stack builder",
-    "{{user.skills}}": profile.skills.slice(0, 3).join(", ") || "TypeScript & Python",
-    "{{target_role}}": profile.targetRoles[0] || "Engineering Intern",
-  };
+  nextTone: TonePreset
+): EmailDraft {
+  const nextSentence = buildConnectionSentence(match, profile, nextTone);
+  const nowIso = new Date().toISOString();
 
-  let output = template;
-  for (const [token, val] of Object.entries(replacements)) {
-    output = output.split(token).join(val);
+  const updatedBody =
+    existing.aiConnectionSentence && existing.body.includes(existing.aiConnectionSentence)
+      ? existing.body.replace(existing.aiConnectionSentence, nextSentence)
+      : `${nextSentence}\n\n${existing.body}`;
+
+  return {
+    ...existing,
+    body: updatedBody,
+    aiConnectionSentence: nextSentence,
+    versions: [
+      ...existing.versions.slice(-9),
+      {
+        subject: existing.subject,
+        body: existing.body,
+        aiConnectionSentence: existing.aiConnectionSentence,
+        savedAt: nowIso,
+        reason: `Before tone switch (${nextTone})`,
+      },
+    ],
+    activityHistory: [
+      ...existing.activityHistory.slice(-24),
+      {
+        id: `act-${Date.now()}`,
+        timestamp: nowIso,
+        type: "tone_changed",
+        detail: `Updated connection sentence (${nextTone} tone) while preserving manual edits.`,
+      },
+    ],
+    updatedAt: nowIso,
+  };
+}
+
+export function validateOllamaSentence(
+  candidate: string | undefined,
+  match: RankedFounder,
+  profile: UserProfile
+): { valid: boolean; reason?: string } {
+  const clean = (candidate ?? "").trim();
+  if (!clean || clean.length < 12) {
+    return { valid: false, reason: "Ollama returned an empty or too-short response." };
   }
-  return output;
+  if (clean.length > 260) {
+    return { valid: false, reason: "Ollama response exceeded single-sentence length cap." };
+  }
+  if (/\{\{|\}\}/.test(clean)) {
+    return { valid: false, reason: "Ollama response contained unresolved template brackets." };
+  }
+
+  // Reject unconfirmed well-known institutions or companies injected by LLM hallucination
+  const allowedText = [
+    profile.college,
+    ...profile.pastCompanies,
+    profile.outsideWorkAnswer,
+    profile.whyStartupsAnswer,
+    match.record.startupName,
+    ...match.record.education.map((e) => e.school),
+    ...match.record.experience.map((e) => e.company),
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  for (const entry of [...KNOWN_COLLEGES, ...KNOWN_COMPANIES]) {
+    const mentioned = entry.aliases.some((alias) =>
+      new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(clean)
+    );
+    if (mentioned) {
+      const inAllowed =
+        allowedText.includes(entry.canonical.toLowerCase()) ||
+        entry.aliases.some((a) => allowedText.includes(a.toLowerCase()));
+      if (!inAllowed) {
+        return {
+          valid: false,
+          reason: `Rejected unsupported entity "${entry.canonical}" generated by Ollama.`,
+        };
+      }
+    }
+  }
+
+  return { valid: true };
 }

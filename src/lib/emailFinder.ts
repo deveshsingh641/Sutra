@@ -1,7 +1,7 @@
 export interface CandidatePattern {
   patternName: string;
   email: string;
-  confidence: number;
+  conventionTier: "Common early-stage" | "Standard corporate" | "Secondary" | "Role alias";
   rationale: string;
 }
 
@@ -15,7 +15,8 @@ export function generateFounderEmailPatterns(
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/^www\./, "")
-    .split("/")[0];
+    .split("/")[0]
+    .split(":")[0];
 
   const parts = founderName
     .trim()
@@ -28,34 +29,50 @@ export function generateFounderEmailPatterns(
   const last = parts.length > 1 ? parts[parts.length - 1] : "";
   const fInitial = first[0] || "f";
 
-  const patterns: CandidatePattern[] = [
-    {
-      patternName: "first@domain",
-      email: `${first}@${cleanDomain}`,
-      confidence: teamSizeHint === "small" ? 0.62 : 0.42,
-      rationale: "Most common pattern across early-stage Indian startups (Seed–Series A).",
-    },
-  ];
+  const firstPattern: CandidatePattern = {
+    patternName: "first@domain",
+    email: `${first}@${cleanDomain}`,
+    conventionTier: teamSizeHint === "small" ? "Common early-stage" : "Secondary",
+    rationale: "Frequently seen at early-stage Indian startups (unverified syntax guess).",
+  };
 
-  if (last) {
+  const patterns: CandidatePattern[] = [];
+
+  if (teamSizeHint === "growth" && last) {
     patterns.push(
       {
         patternName: "first.last@domain",
         email: `${first}.${last}@${cleanDomain}`,
-        confidence: teamSizeHint === "growth" ? 0.46 : 0.24,
-        rationale: "Standard Google Workspace convention once teams scale past ~40 employees.",
+        conventionTier: "Standard corporate",
+        rationale: "Common workspace naming convention as teams grow (unverified syntax guess).",
       },
+      firstPattern
+    );
+  } else {
+    patterns.push(firstPattern);
+    if (last) {
+      patterns.push({
+        patternName: "first.last@domain",
+        email: `${first}.${last}@${cleanDomain}`,
+        conventionTier: "Standard corporate",
+        rationale: "Standard workspace convention when first names overlap (unverified syntax guess).",
+      });
+    }
+  }
+
+  if (last) {
+    patterns.push(
       {
         patternName: "flast@domain",
         email: `${fInitial}${last}@${cleanDomain}`,
-        confidence: 0.08,
-        rationale: "Secondary pattern when first names collide.",
+        conventionTier: "Secondary",
+        rationale: "Alternative short-initial format (unverified syntax guess).",
       },
       {
         patternName: "firstlast@domain",
         email: `${first}${last}@${cleanDomain}`,
-        confidence: 0.04,
-        rationale: "Occasional fallback pattern.",
+        conventionTier: "Secondary",
+        rationale: "Fallback concatenated format (unverified syntax guess).",
       }
     );
   }
@@ -63,9 +80,9 @@ export function generateFounderEmailPatterns(
   patterns.push({
     patternName: "founders@domain",
     email: `founders@${cleanDomain}`,
-    confidence: 0.02,
-    rationale: "Shared alias often listed on YC / careers pages.",
+    conventionTier: "Role alias",
+    rationale: "Shared team alias sometimes listed on careers or YC pages (unverified syntax guess).",
   });
 
-  return patterns.sort((a, b) => b.confidence - a.confidence);
+  return patterns;
 }
