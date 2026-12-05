@@ -243,10 +243,12 @@ export function sanitizeSchedule(raw: unknown): SendScheduleConfig {
         ? "Asia/Kolkata"
         : r.timezone
       : "Asia/Kolkata";
-  const weekStartDate =
+  const rawWeekDate =
     typeof r.weekStartDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.weekStartDate)
       ? r.weekStartDate
       : fallback.weekStartDate;
+  const weekStartDate =
+    rawWeekDate < fallback.weekStartDate ? fallback.weekStartDate : rawWeekDate;
 
   const windowsRaw =
     r.windows && typeof r.windows === "object"

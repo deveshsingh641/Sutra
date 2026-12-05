@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import {
+  hasPdfMagicHeader,
   isProtectedStartupEmail,
   isValidEmailAddress,
   MAX_BODY_LENGTH,
@@ -147,6 +148,15 @@ export async function processTestPreview(
         body: {
           outcome: "preview_failed",
           error: "Invalid or empty attachment payload.",
+        },
+      };
+    }
+    if (lowerName.endsWith(".pdf") && !hasPdfMagicHeader(new Uint8Array(buf))) {
+      return {
+        status: 400,
+        body: {
+          outcome: "preview_failed",
+          error: "Attached .pdf does not have a valid %PDF header.",
         },
       };
     }

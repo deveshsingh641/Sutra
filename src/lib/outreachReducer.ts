@@ -366,6 +366,7 @@ export function outreachReducer(
       const activeTone = action.tone ?? state.tone;
       const nextDrafts = { ...state.drafts };
       const nowIso = new Date().toISOString();
+      let firstDraftBucketId: string | null = null;
 
       for (const id of action.founderIds) {
         const match = action.rankedFounders.find((r) => r.record.id === id);
@@ -376,6 +377,9 @@ export function outreachReducer(
           (existing.status !== "draft" || existing.manuallyEdited) &&
           !action.forceOverwrite
         ) {
+          if (!firstDraftBucketId && existing.status === "draft") {
+            firstDraftBucketId = id;
+          }
           continue;
         }
         const fresh = buildEmailDraft(
@@ -386,6 +390,9 @@ export function outreachReducer(
         );
 
         if (existing) {
+          if (!firstDraftBucketId && existing.status === "draft") {
+            firstDraftBucketId = id;
+          }
           nextDrafts[id] = {
             ...fresh,
             status: existing.status,
@@ -418,6 +425,9 @@ export function outreachReducer(
             ],
           };
         } else {
+          if (!firstDraftBucketId) {
+            firstDraftBucketId = id;
+          }
           nextDrafts[id] = fresh;
         }
       }
@@ -425,8 +435,8 @@ export function outreachReducer(
       return {
         ...state,
         drafts: nextDrafts,
-        activeDraftId: action.founderIds[0] ?? state.activeDraftId,
-        messagesBucket: "draft",
+        activeDraftId: firstDraftBucketId ?? state.activeDraftId,
+        messagesBucket: firstDraftBucketId ? "draft" : state.messagesBucket,
       };
     }
 
@@ -811,6 +821,7 @@ export function outreachReducer(
           subject: rebuilt.subject,
           body: rebuilt.body,
           aiConnectionSentence: rebuilt.aiConnectionSentence,
+          manuallyEdited: false,
           followUps: syncFollowUpSubjects(existing.followUps, rebuilt.subject),
           versions: [
             ...existing.versions.slice(-9),

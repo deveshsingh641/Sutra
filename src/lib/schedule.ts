@@ -159,6 +159,14 @@ export function validateScheduleConfig(
   config: SendScheduleConfig,
   now = new Date()
 ): { valid: boolean; error?: string; eligibleSlots: CalendarDaySlot[] } {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(config.weekStartDate || "")) {
+    return {
+      valid: false,
+      error: "Select a valid calendar week start date.",
+      eligibleSlots: [],
+    };
+  }
+
   for (const day of DAY_KEYS) {
     const w = config.windows[day];
     if (w.enabled && w.endMinutes - w.startMinutes < 30) {
