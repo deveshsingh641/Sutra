@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useOutreach, type WorkspaceTab } from "@/context/OutreachContext";
+import { BrandMark } from "./BrandMark";
 import { CommandPalette } from "./CommandPalette";
 import { OverviewPanel } from "./OverviewPanel";
 import { OnboardingPanel } from "./OnboardingPanel";
@@ -85,9 +86,7 @@ export function WorkspaceShell() {
           className="flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0032FF] rounded-lg"
           aria-label="Back to Sutra landing page"
         >
-          <div className="w-7 h-7 rounded-lg bg-[#0032FF] text-white flex items-center justify-center font-editorial text-base font-medium">
-            S
-          </div>
+          <BrandMark size="sm" />
           <span className="font-editorial text-xl text-[#14171C]">Sutra</span>
         </button>
 
@@ -130,9 +129,7 @@ export function WorkspaceShell() {
               title="Back to overview"
               aria-label="Back to Sutra landing page"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#0032FF] text-white flex items-center justify-center font-editorial text-lg font-medium shrink-0">
-                S
-              </div>
+              <BrandMark size="md" />
               {!collapsed && (
                 <span className="font-editorial text-xl text-[#14171C]">Sutra</span>
               )}

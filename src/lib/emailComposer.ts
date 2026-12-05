@@ -214,12 +214,12 @@ export function validateTemplate(
   };
 }
 
-export function buildEmailDraft(
+export function composeEmailCopy(
   match: RankedFounder,
   profile: UserProfile,
   tone: TonePreset = "builder",
   customTemplate?: { subject: string; body: string }
-): EmailDraft {
+): { subject: string; body: string; aiConnectionSentence: string } {
   const { record } = match;
   const firstName = record.founderName.split(" ")[0];
   const connectionSentence = buildConnectionSentence(match, profile, tone);
@@ -250,11 +250,7 @@ export function buildEmailDraft(
   }
 
   const signOff = cleanName ? `\n\nBest,\n${cleanName}` : "\n\nBest,";
-
-  const defaultSubject = match.primaryConnection
-    ? `${targetRole} — ${record.startupName}`
-    : `${targetRole} — ${record.startupName}`;
-
+  const defaultSubject = `${targetRole} — ${record.startupName}`;
   const defaultBody = `Hi ${firstName},\n\n${connectionSentence}\n\n${introSentence}\n\nWould you be open to a brief 15-minute chat next week, or pointing me to the right person on your team? Happy to share links to my work.${signOff}`;
 
   const subject = customTemplate
@@ -264,6 +260,25 @@ export function buildEmailDraft(
     ? applyTemplateVars(customTemplate.body, match, profile, connectionSentence)
     : defaultBody;
 
+  return { subject, body, aiConnectionSentence: connectionSentence };
+}
+
+export function buildEmailDraft(
+  match: RankedFounder,
+  profile: UserProfile,
+  tone: TonePreset = "builder",
+  customTemplate?: { subject: string; body: string }
+): EmailDraft {
+  const { record } = match;
+  const firstName = record.founderName.split(" ")[0];
+  const cleanName = profile.name.trim();
+  const { subject, body, aiConnectionSentence } = composeEmailCopy(
+    match,
+    profile,
+    tone,
+    customTemplate
+  );
+
   const nowIso = new Date().toISOString();
 
   return {
@@ -271,7 +286,7 @@ export function buildEmailDraft(
     founderId: record.id,
     subject,
     body,
-    aiConnectionSentence: connectionSentence,
+    aiConnectionSentence,
     attachResume: Boolean(profile.resumeMeta),
     manuallyEdited: false,
     versions: [],
