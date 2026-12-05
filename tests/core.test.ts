@@ -38,7 +38,9 @@ import {
   createEmptyProfile,
   parsePersistedState,
   sanitizeDrafts,
+  sanitizeSchedule,
 } from "../src/lib/storage";
+import { checkRateLimit, clearRateLimitBuckets } from "../src/lib/rateLimit";
 import {
   outreachReducer,
   previewPastChatMatches,
@@ -606,5 +608,79 @@ describe("scheduling, pipeline state machine, previews & storage migrations", ()
       assert.ok(res.extraction.skills.includes("TypeScript"));
       assert.ok(res.extraction.cities.includes("Bengaluru"));
     }
+  });
+
+  it("clamps stale past weekStartDate, validates malformed dates, rejects spoofed PDFs, and enforces draft target safety", async () => {
+    const staleSched = sanitizeSchedule({ weekStartDate: "2020-01-01" });
+    assert.ok(staleSched.weekStartDate > "2025-01-01");
+
+    const malformedCheck = validateScheduleConfig({
+      ...staleSched,
+      weekStartDate: "not-a-date",
+    });
+    assert.equal(malformedCheck.valid, false);
+
+    const fakePdfBase64 = Buffer.from("NOT_A_REAL_PDF", "utf8").toString("base64");
+    const spoofedRes = await processTestPreview({
+      testEmail: "candidate@gmail.com",
+      subject: "Test",
+      body: "Body copy",
+      mode: "sandbox",
+      consentConfirmed: true,
+      attachment: {
+        fileName: "resume.pdf",
+        mimeType: "application/pdf",
+        sizeBytes: 14,
+        contentBase64: fakePdfBase64,
+      },
+    });
+    assert.equal(spoofedRes.status, 400);
+
+    const ranked = rankFoundersForUser(sampleProfile, records);
+    const id0 = ranked[0].record.id;
+    const id1 = ranked[1].record.id;
+    let state = makeBaseState("real");
+    state = { ...state, profile: sampleProfile };
+    state = outreachReducer(state, {
+      type: "GENERATE_DRAFTS",
+      founderIds: [id0],
+      rankedFounders: ranked,
+    });
+    state = outreachReducer(state, {
+      type: "UPDATE_OUTREACH_STATUS",
+      founderId: id0,
+      status: "contacted",
+    });
+    // Regenerating batch containing [id0 (contacted), id1 (new)] must focus id1 in draft bucket
+    state = outreachReducer(state, {
+      type: "GENERATE_DRAFTS",
+      founderIds: [id0, id1],
+      rankedFounders: ranked,
+    });
+    assert.equal(state.activeDraftId, id1);
+    assert.equal(state.messagesBucket, "draft");
+
+    // Forced template re-apply should clear manuallyEdited flag
+    state = outreachReducer(state, {
+      type: "UPDATE_DRAFT_TEXT",
+      founderId: id1,
+      subject: "Edited Subject",
+    });
+    assert.equal(state.drafts[id1].manuallyEdited, true);
+    state = outreachReducer(state, {
+      type: "REAPPLY_TEMPLATE",
+      onlyUnedited: false,
+      rankedFounders: ranked,
+    });
+    assert.equal(state.drafts[id1].manuallyEdited, false);
+
+    clearRateLimitBuckets();
+    const rl1 = checkRateLimit("ip-1", 1, 1000, 100);
+    const rl2 = checkRateLimit("ip-1", 1, 1000, 200);
+    const rl3 = checkRateLimit("ip-1", 1, 1000, 1500);
+    assert.equal(rl1.allowed, true);
+    assert.equal(rl2.allowed, false);
+    assert.equal(rl3.allowed, true);
+    clearRateLimitBuckets();
   });
 });
