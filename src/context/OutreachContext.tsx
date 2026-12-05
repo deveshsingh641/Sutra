@@ -1,20 +1,44 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useState,
+} from "react";
 import startupsData from "@/data/startups.json";
-import { buildGlassBoxFacts } from "@/lib/extractor";
+import { DEFAULT_EMAIL_TEMPLATE, type TonePreset } from "@/lib/emailComposer";
 import { rankFoundersForUser } from "@/lib/matcher";
-import { buildEmailDraft, DEFAULT_EMAIL_TEMPLATE, type TonePreset } from "@/lib/emailComposer";
+import {
+  outreachReducer,
+  previewPastChatMatches,
+  withComputedFacts,
+  type WorkspaceState,
+} from "@/lib/outreachReducer";
+import {
+  ACTIVE_MODE_KEY,
+  createDefaultSchedule,
+  createEmptyProfile,
+  LEGACY_V1_KEY,
+  parsePersistedState,
+  STORAGE_KEYS,
+} from "@/lib/storage";
 import type {
+  AppMode,
   EmailDraft,
   FounderRecord,
   OutreachStatus,
+  PendingCvExtraction,
+  PreviewStatus,
   RankedFounder,
   SendScheduleConfig,
   UserProfile,
 } from "@/types";
 
 export type WorkspaceTab =
+  | "overview"
   | "onboarding"
   | "directory"
   | "messages"
@@ -22,177 +46,200 @@ export type WorkspaceTab =
   | "templates"
   | "email-lab";
 
-export const SAMPLE_PROFILES: Record<string, UserProfile> = {
-  "fullstack-ai": {
-    name: "Aarav Mehta",
-    email: "",
-    headline: "Final-year CS builder shipping Next.js, TypeScript & Agentic AI tools",
-    college: "IIT Delhi",
-    degree: "B.Tech, Computer Science & Engineering",
-    graduationYear: "2027",
-    city: "Bengaluru",
-    hometown: "New Delhi",
-    pastCompanies: ["BrowserStack"],
-    skills: ["TypeScript", "Next.js", "React", "Python", "AI Agents", "Node.js", "PostgreSQL"],
-    interests: ["Agentic AI", "Developer Tools", "Open Source", "Product Craft"],
-    targetSectors: ["Developer Tools", "Agentic & Voice AI", "Foundation AI"],
-    targetRoles: ["Founding Engineering Intern", "Full-Stack AI Intern"],
-    outsideWorkAnswer:
-      "I spend weekends building open-source TypeScript MCP servers, contributing to developer tools, and shipping small AI agents with Next.js and Python. Interned at BrowserStack working on test orchestration.",
-    whyStartupsAnswer:
-      "I want to work directly with technical founders in Bengaluru at a seed or Series A startup where I can own features end-to-end instead of sitting in layers of meetings.",
-    resumeFileName: "aarav-mehta-cv.pdf",
-    extractedFacts: [],
-  },
-  "fintech-builder": {
-    name: "Diya Nair",
-    email: "",
-    headline: "Full-stack & fintech engineer building UPI workflows and TypeScript APIs",
-    college: "BITS Pilani",
-    degree: "B.E., Computer Science",
-    graduationYear: "2026",
-    city: "Bengaluru",
-    hometown: "Mumbai",
-    pastCompanies: ["Flipkart"],
-    skills: ["TypeScript", "React", "Go", "Python", "APIs", "PostgreSQL", "Kafka"],
-    interests: ["Fintech Infrastructure", "Consumer Fintech", "B2B SaaS", "Simple UX"],
-    targetSectors: ["Fintech", "B2B SaaS", "Consumer Tech"],
-    targetRoles: ["Founding Engineering Intern", "Product Engineer"],
-    outsideWorkAnswer:
-      "Previously interned on Flipkart's checkout reliability team. Outside classes I build personal finance automations on UPI, study clean consumer UX, and hack on Go microservices.",
-    whyStartupsAnswer:
-      "India's fintech and SaaS infrastructure wave is moving fast — I want high ownership alongside builders who care deeply about product craft.",
-    resumeFileName: "diya-nair-cv.pdf",
-    extractedFacts: [],
-  },
-};
-
-const DEFAULT_SCHEDULE: SendScheduleConfig = {
-  timezone: "IST (UTC+5:30)",
-  weekStartIso: "current",
-  windows: {
-    Sun: { enabled: false, startMinutes: 600, endMinutes: 840 },
-    Mon: { enabled: true, startMinutes: 615, endMinutes: 855 },
-    Tue: { enabled: true, startMinutes: 615, endMinutes: 855 },
-    Wed: { enabled: true, startMinutes: 615, endMinutes: 855 },
-    Thu: { enabled: true, startMinutes: 615, endMinutes: 855 },
-    Fri: { enabled: true, startMinutes: 615, endMinutes: 810 },
-    Sat: { enabled: false, startMinutes: 600, endMinutes: 780 },
-  },
-};
-
-const STORAGE_KEY = "sutra_outreach_state_v1";
+export interface SessionAttachment {
+  fileName: string;
+  sizeBytes: number;
+  mimeType: string;
+  contentBase64: string;
+}
 
 interface OutreachContextValue {
   viewMode: "landing" | "workspace";
   setViewMode: (mode: "landing" | "workspace") => void;
   activeTab: WorkspaceTab;
   setActiveTab: (tab: WorkspaceTab) => void;
+  appMode: AppMode;
+  switchMode: (mode: AppMode, demoPreset?: "fullstack-ai" | "fintech-builder") => void;
   profile: UserProfile;
   updateProfile: (patch: Partial<UserProfile>) => void;
-  applyParsedCv: (patch: Partial<UserProfile>) => number;
-  loadSampleProfile: (key: keyof typeof SAMPLE_PROFILES) => void;
+  applyReviewedCv: (
+    extraction: PendingCvExtraction,
+    selected: {
+      applyName: boolean;
+      applyEmail: boolean;
+      applyCollege: boolean;
+      applyCity: boolean;
+      skills: string[];
+      companies: string[];
+      interests: string[];
+    }
+  ) => void;
+  resetRealProfile: () => void;
+  deleteAllLocalData: () => void;
   rankedFounders: RankedFounder[];
   selectedIds: string[];
   toggleSelectFounder: (id: string) => void;
-  selectTopN: (n: number) => void;
+  setSelectedIds: (ids: string[]) => void;
+  selectTopNFiltered: (n: number, filteredIds: string[]) => number;
   clearSelection: () => void;
   inspectedFounderId: string | null;
   setInspectedFounderId: (id: string | null) => void;
   drafts: Record<string, EmailDraft>;
-  generateDrafts: (founderIds: string[], tone?: TonePreset, useCustomTemplate?: boolean) => void;
-  updateDraft: (founderId: string, patch: Partial<EmailDraft>) => void;
-  deleteDraft: (founderId: string) => void;
-  scheduleDrafts: (founderIds: string[], config: SendScheduleConfig) => void;
-  markDraftSentTest: (
+  generateDrafts: (
+    founderIds: string[],
+    opts?: { tone?: TonePreset; useCustomTemplate?: boolean; forceOverwrite?: boolean }
+  ) => void;
+  updateDraftText: (
     founderId: string,
-    info: { testRecipient: string; etherealPreviewUrl?: string }
+    patch: { subject?: string; body?: string; attachResume?: boolean; notes?: string }
+  ) => void;
+  switchTone: (tone: TonePreset, founderId?: string) => void;
+  applyOllamaSentence: (founderId: string, sentence: string, model: string) => void;
+  undoDraftVersion: (founderId: string) => void;
+  deleteDraft: (founderId: string) => void;
+  scheduleDrafts: (founderIds: string[], config: SendScheduleConfig) => { ok: boolean; error?: string };
+  cancelSchedule: (founderId: string) => void;
+  recordPreviewOutcome: (
+    founderId: string,
+    outcome: {
+      previewStatus: PreviewStatus;
+      recipient: string;
+      previewUrl?: string;
+      error?: string;
+    }
   ) => void;
   updateStatus: (founderId: string, status: OutreachStatus) => void;
   dismissFollowUp: (founderId: string, day: 7 | 14 | 21) => void;
-  importPastChats: (rawText: string) => { matchedCount: number; names: string[] };
+  previewPastChats: (rawText: string) => ReturnType<typeof previewPastChatMatches>;
+  commitPastChats: (founderIds: string[]) => void;
   customTemplate: { subject: string; body: string };
   setCustomTemplate: (tpl: { subject: string; body: string }) => void;
   resetTemplateToDefault: () => void;
-  reapplyTemplateToDrafts: () => number;
+  reapplyTemplateToDrafts: (onlyUnedited: boolean) => number;
   scheduleConfig: SendScheduleConfig;
   setScheduleConfig: (cfg: SendScheduleConfig) => void;
   activeDraftId: string | null;
-  setActiveDraftId: (id: string | null) => void;
+  setActiveDraftId: (id: string | null, bucket?: "draft" | "scheduled" | "contacted") => void;
+  messagesBucket: "draft" | "scheduled" | "contacted";
+  setMessagesBucket: (bucket: "draft" | "scheduled" | "contacted") => void;
   tone: TonePreset;
-  setTone: (t: TonePreset) => void;
+  sessionAttachment: SessionAttachment | null;
+  setSessionAttachment: (att: SessionAttachment | null) => void;
+  storageNotice: { type: "saved" | "error" | "recovered"; text: string } | null;
+  dismissStorageNotice: () => void;
 }
 
 const OutreachContext = createContext<OutreachContextValue | null>(null);
 
-function withFacts(p: UserProfile): UserProfile {
-  return { ...p, extractedFacts: buildGlassBoxFacts(p) };
+function buildInitialState(records: FounderRecord[]): WorkspaceState {
+  return {
+    mode: "real",
+    profile: withComputedFacts(createEmptyProfile()),
+    drafts: {},
+    customTemplate: DEFAULT_EMAIL_TEMPLATE,
+    scheduleConfig: createDefaultSchedule(),
+    tone: "builder",
+    selectedIds: [],
+    inspectedFounderId: records[0]?.id ?? null,
+    activeDraftId: null,
+    messagesBucket: "draft",
+  };
 }
 
 export function OutreachProvider({ children }: { children: React.ReactNode }) {
   const records = startupsData as FounderRecord[];
 
   const [viewMode, setViewMode] = useState<"landing" | "workspace">("landing");
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("onboarding");
-  const [profile, setProfile] = useState<UserProfile>(() =>
-    withFacts(SAMPLE_PROFILES["fullstack-ai"])
-  );
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [inspectedFounderId, setInspectedFounderId] = useState<string | null>(
-    records[0]?.id ?? null
-  );
-  const [drafts, setDrafts] = useState<Record<string, EmailDraft>>({});
-  const [customTemplate, setCustomTemplate] = useState(DEFAULT_EMAIL_TEMPLATE);
-  const [scheduleConfig, setScheduleConfig] =
-    useState<SendScheduleConfig>(DEFAULT_SCHEDULE);
-  const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
-  const [tone, setTone] = useState<TonePreset>("builder");
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("overview");
+  const [state, dispatch] = useReducer(outreachReducer, records, buildInitialState);
   const [hydrated, setHydrated] = useState(false);
+  const [sessionAttachment, setSessionAttachment] = useState<SessionAttachment | null>(null);
+  const [storageNotice, setStorageNotice] = useState<{
+    type: "saved" | "error" | "recovered";
+    text: string;
+  } | null>(null);
 
   const rankedFounders = useMemo(
-    () => rankFoundersForUser(profile, records),
-    [profile, records]
+    () => rankFoundersForUser(state.profile, records),
+    [state.profile, records]
   );
 
-  // Hydrate persisted state from localStorage safely after initial mount
+  // Hydrate persisted state safely without cross-contaminating demo & real profiles
   useEffect(() => {
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved) as {
-            profile?: UserProfile;
-            drafts?: Record<string, EmailDraft>;
-            customTemplate?: { subject: string; body: string };
-            scheduleConfig?: SendScheduleConfig;
-            tone?: TonePreset;
-          };
-          if (parsed.profile) setProfile(withFacts(parsed.profile));
-          if (parsed.drafts) setDrafts(parsed.drafts);
-          if (parsed.customTemplate) setCustomTemplate(parsed.customTemplate);
-          if (parsed.scheduleConfig) setScheduleConfig(parsed.scheduleConfig);
-          if (parsed.tone) setTone(parsed.tone);
-        } else {
-          // Pre-compute top 5 drafts automatically (Mapped-style zero cold-start)
-          const initialRanked = rankFoundersForUser(
-            withFacts(SAMPLE_PROFILES["fullstack-ai"]),
-            records
+        const storedMode = localStorage.getItem(ACTIVE_MODE_KEY);
+        const targetMode: AppMode = storedMode === "demo" ? "demo" : "real";
+        const primaryRaw = localStorage.getItem(STORAGE_KEYS[targetMode]);
+
+        if (primaryRaw) {
+          const parsed = parsePersistedState(
+            primaryRaw,
+            targetMode,
+            DEFAULT_EMAIL_TEMPLATE
           );
-          const initialDrafts: Record<string, EmailDraft> = {};
-          for (const match of initialRanked.slice(0, 5)) {
-            initialDrafts[match.record.id] = buildEmailDraft(
-              match,
-              SAMPLE_PROFILES["fullstack-ai"],
-              "builder"
-            );
+          if (parsed.corrupted) {
+            setStorageNotice({
+              type: "recovered",
+              text: "Corrupted local browser storage was detected and safely reset.",
+            });
+          } else if (parsed.state) {
+            dispatch({
+              type: "HYDRATE_STATE",
+              state: {
+                mode: targetMode,
+                profile: parsed.state.profile,
+                drafts: parsed.state.drafts,
+                customTemplate: parsed.state.customTemplate,
+                scheduleConfig: parsed.state.scheduleConfig,
+                tone: parsed.state.tone,
+              },
+            });
           }
-          setDrafts(initialDrafts);
-          setActiveDraftId(initialRanked[0]?.record.id ?? null);
+        } else if (targetMode === "real") {
+          dispatch({
+            type: "SET_SCHEDULE_CONFIG",
+            config: createDefaultSchedule(new Date()),
+          });
+          // One-time v1 migration only if non-sample user edits existed
+          const legacyRaw = localStorage.getItem(LEGACY_V1_KEY);
+          if (legacyRaw) {
+            const legacy = parsePersistedState(legacyRaw, "real", DEFAULT_EMAIL_TEMPLATE);
+            if (
+              legacy.state &&
+              legacy.state.profile.name &&
+              !legacy.state.profile.name.startsWith("Aarav Mehta") &&
+              !legacy.state.profile.name.startsWith("Diya Nair")
+            ) {
+              dispatch({
+                type: "HYDRATE_STATE",
+                state: {
+                  mode: "real",
+                  profile: legacy.state.profile,
+                  drafts: legacy.state.drafts,
+                  customTemplate: legacy.state.customTemplate,
+                  scheduleConfig: legacy.state.scheduleConfig,
+                  tone: legacy.state.tone,
+                },
+              });
+            }
+          }
+        } else {
+          dispatch({
+            type: "SWITCH_MODE",
+            mode: "demo",
+            demoPreset: "fullstack-ai",
+            records,
+            defaultTemplate: DEFAULT_EMAIL_TEMPLATE,
+          });
         }
       } catch {
-        // Ignore storage errors
+        setStorageNotice({
+          type: "error",
+          text: "Browser storage is unavailable; changes apply for this session only.",
+        });
       } finally {
         setHydrated(true);
       }
@@ -202,272 +249,126 @@ export function OutreachProvider({ children }: { children: React.ReactNode }) {
     };
   }, [records]);
 
+  // Persist current mode state separately (`sutra_state_real_v2` vs `sutra_state_demo_v2`)
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ profile, drafts, customTemplate, scheduleConfig, tone })
-      );
+      const payload = {
+        version: 2,
+        mode: state.mode,
+        profile: {
+          ...state.profile,
+          extractedFacts: [], // recomputed deterministically on load
+        },
+        drafts: state.drafts,
+        customTemplate: state.customTemplate,
+        scheduleConfig: state.scheduleConfig,
+        tone: state.tone,
+        savedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(ACTIVE_MODE_KEY, state.mode);
+      localStorage.setItem(STORAGE_KEYS[state.mode], JSON.stringify(payload));
     } catch {
-      // Ignore quota errors
+      Promise.resolve().then(() => {
+        setStorageNotice({
+          type: "error",
+          text: "Could not persist changes to LocalStorage (storage quota or privacy mode).",
+        });
+      });
     }
-  }, [hydrated, profile, drafts, customTemplate, scheduleConfig, tone]);
+  }, [
+    hydrated,
+    state.mode,
+    state.profile,
+    state.drafts,
+    state.customTemplate,
+    state.scheduleConfig,
+    state.tone,
+  ]);
 
-  const updateProfile = (patch: Partial<UserProfile>) => {
-    setProfile((prev) => withFacts({ ...prev, ...patch }));
-  };
-
-  const applyParsedCv = (patch: Partial<UserProfile>) => {
-    const nextProfile = withFacts({ ...profile, ...patch });
-    setProfile(nextProfile);
-    const nextRanked = rankFoundersForUser(nextProfile, records);
-    const topFive = nextRanked.slice(0, 5);
-    setDrafts((prev) => {
-      const nextDrafts = { ...prev };
-      for (const match of topFive) {
-        if (!nextDrafts[match.record.id] || nextDrafts[match.record.id].status === "draft") {
-          nextDrafts[match.record.id] = buildEmailDraft(match, nextProfile, tone);
+  const switchMode = (
+    mode: AppMode,
+    demoPreset?: "fullstack-ai" | "fintech-builder"
+  ) => {
+    setSessionAttachment(null);
+    if (mode === "real") {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.real);
+        if (raw) {
+          const parsed = parsePersistedState(raw, "real", DEFAULT_EMAIL_TEMPLATE);
+          if (parsed.state) {
+            dispatch({
+              type: "HYDRATE_STATE",
+              state: {
+                mode: "real",
+                profile: parsed.state.profile,
+                drafts: parsed.state.drafts,
+                customTemplate: parsed.state.customTemplate,
+                scheduleConfig: parsed.state.scheduleConfig,
+                tone: parsed.state.tone,
+              },
+            });
+            return;
+          }
         }
+      } catch {
+        // Fallback to clean real state
       }
-      return nextDrafts;
+    }
+    dispatch({
+      type: "SWITCH_MODE",
+      mode,
+      demoPreset,
+      records,
+      defaultTemplate: DEFAULT_EMAIL_TEMPLATE,
     });
-    if (topFive[0]) {
-      setActiveDraftId(topFive[0].record.id);
+  };
+
+  const deleteAllLocalData = () => {
+    setSessionAttachment(null);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.real);
+      localStorage.removeItem(STORAGE_KEYS.demo);
+      localStorage.removeItem(LEGACY_V1_KEY);
+      localStorage.setItem(ACTIVE_MODE_KEY, "real");
+    } catch {
+      // Ignore
     }
-    return topFive.length;
+    dispatch({ type: "RESET_PROFILE" });
+    setStorageNotice({ type: "saved", text: "All local Sutra data cleared." });
   };
 
-  const loadSampleProfile = (key: keyof typeof SAMPLE_PROFILES) => {
-    const next = withFacts(SAMPLE_PROFILES[key]);
-    setProfile(next);
-    const ranked = rankFoundersForUser(next, records);
-    const nextDrafts: Record<string, EmailDraft> = { ...drafts };
-    for (const match of ranked.slice(0, 5)) {
-      if (!nextDrafts[match.record.id] || nextDrafts[match.record.id].status === "draft") {
-        nextDrafts[match.record.id] = buildEmailDraft(match, next, tone);
-      }
-    }
-    setDrafts(nextDrafts);
-    setActiveDraftId(ranked[0]?.record.id ?? null);
-  };
-
-  const toggleSelectFounder = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const selectTopN = (n: number) => {
+  const selectTopNFiltered = (n: number, filteredIds: string[]) => {
     const contactedSet = new Set(
-      Object.values(drafts)
+      Object.values(state.drafts)
         .filter((d) => d.status !== "draft")
         .map((d) => d.founderId)
     );
-    const top = rankedFounders
-      .filter((r) => !contactedSet.has(r.record.id))
-      .slice(0, n)
-      .map((r) => r.record.id);
-    setSelectedIds(top);
-  };
-
-  const clearSelection = () => setSelectedIds([]);
-
-  const generateDrafts = (
-    founderIds: string[],
-    overrideTone?: TonePreset,
-    useCustomTemplate = false
-  ) => {
-    const activeTone = overrideTone ?? tone;
-    const nextDrafts = { ...drafts };
-    for (const id of founderIds) {
-      const match = rankedFounders.find((r) => r.record.id === id);
-      if (match) {
-        nextDrafts[id] = buildEmailDraft(
-          match,
-          profile,
-          activeTone,
-          useCustomTemplate ? customTemplate : undefined
-        );
-      }
-    }
-    setDrafts(nextDrafts);
-    if (founderIds[0]) setActiveDraftId(founderIds[0]);
-  };
-
-  const updateDraft = (founderId: string, patch: Partial<EmailDraft>) => {
-    setDrafts((prev) => {
-      const existing = prev[founderId];
-      if (!existing) return prev;
-      return {
-        ...prev,
-        [founderId]: {
-          ...existing,
-          ...patch,
-          updatedAt: new Date().toISOString(),
-        },
-      };
-    });
-  };
-
-  const deleteDraft = (founderId: string) => {
-    setDrafts((prev) => {
-      const next = { ...prev };
-      delete next[founderId];
-      return next;
-    });
+    const eligible = filteredIds.filter((id) => !contactedSet.has(id)).slice(0, n);
+    dispatch({ type: "SET_SELECTED_IDS", ids: eligible });
+    return eligible.length;
   };
 
   const scheduleDrafts = (founderIds: string[], config: SendScheduleConfig) => {
-    setScheduleConfig(config);
-    const enabledDays = Object.entries(config.windows).filter(([, w]) => w.enabled);
-    const next = { ...drafts };
-
-    founderIds.forEach((id, idx) => {
-      const existing = next[id];
-      if (!existing) return;
-      if (
-        existing.status === "contacted" ||
-        existing.status === "replied" ||
-        existing.status === "completed"
-      ) {
-        return;
-      }
-      const [dayName, window] =
-        enabledDays[idx % Math.max(1, enabledDays.length)] ?? ["Mon", { startMinutes: 615, endMinutes: 855 }];
-      const span = Math.max(15, window.endMinutes - window.startMinutes);
-      const minuteOffset = window.startMinutes + ((idx * 37) % span);
-      const hrs = Math.floor(minuteOffset / 60);
-      const mins = minuteOffset % 60;
-      const ampm = hrs >= 12 ? "PM" : "AM";
-      const hr12 = hrs % 12 || 12;
-      const formattedTime = `${dayName} · ${hr12}:${String(mins).padStart(2, "0")} ${ampm} (${config.timezone.split(" ")[0]})`;
-
-      next[id] = {
-        ...existing,
-        status: "scheduled",
-        scheduledAt: formattedTime,
-        updatedAt: new Date().toISOString(),
-      };
+    const eligibleIds = founderIds.filter((id) => {
+      const d = state.drafts[id];
+      return d && (d.status === "draft" || d.status === "scheduled");
     });
-    setDrafts(next);
-  };
-
-  const markDraftSentTest = (
-    founderId: string,
-    info: { testRecipient: string; etherealPreviewUrl?: string }
-  ) => {
-    setDrafts((prev) => {
-      const existing = prev[founderId];
-      if (!existing) return prev;
-      return {
-        ...prev,
-        [founderId]: {
-          ...existing,
-          status: "contacted",
-          sentAt: new Date().toISOString(),
-          testRecipient: info.testRecipient,
-          etherealPreviewUrl: info.etherealPreviewUrl,
-          updatedAt: new Date().toISOString(),
-        },
-      };
-    });
-  };
-
-  const updateStatus = (founderId: string, status: OutreachStatus) => {
-    setDrafts((prev) => {
-      const existing = prev[founderId];
-      if (!existing) return prev;
-      return {
-        ...prev,
-        [founderId]: {
-          ...existing,
-          status,
-          updatedAt: new Date().toISOString(),
-        },
-      };
-    });
-  };
-
-  const dismissFollowUp = (founderId: string, day: 7 | 14 | 21) => {
-    setDrafts((prev) => {
-      const existing = prev[founderId];
-      if (!existing) return prev;
-      return {
-        ...prev,
-        [founderId]: {
-          ...existing,
-          followUps: existing.followUps.map((f) =>
-            f.day === day ? { ...f, status: "dismissed" } : f
-          ),
-        },
-      };
-    });
-  };
-
-  const importPastChats = (rawText: string) => {
-    const tokens = rawText
-      .split(/[\n,;]+/)
-      .map((s) => s.trim().toLowerCase())
-      .filter((s) => s.length >= 3);
-
-    const matchedIds: string[] = [];
-    const matchedNames: string[] = [];
-
-    for (const match of rankedFounders) {
-      const fLower = match.record.founderName.toLowerCase();
-      const sLower = match.record.startupName.toLowerCase();
-      const isMatch = tokens.some((t) => {
-        if (t === sLower || t === fLower) return true;
-        const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const wordRegex = new RegExp(`(^|\\s)${escaped}(\\s|$)`, "i");
-        return wordRegex.test(sLower) || (t.length >= 4 && wordRegex.test(fLower));
-      });
-      if (isMatch) {
-        matchedIds.push(match.record.id);
-        matchedNames.push(`${match.record.founderName} (${match.record.startupName})`);
-      }
+    if (eligibleIds.length === 0) {
+      return { ok: false, error: "No drafts in Draft or Scheduled status to schedule." };
     }
-
-    if (matchedIds.length > 0) {
-      setDrafts((prev) => {
-        const next = { ...prev };
-        for (const id of matchedIds) {
-          const match = rankedFounders.find((r) => r.record.id === id);
-          if (!match) continue;
-          const base = next[id] ?? buildEmailDraft(match, profile, tone);
-          next[id] = {
-            ...base,
-            status: "completed",
-            scheduledAt: undefined,
-            notes: "Imported via Add Past Chats — excluded from cold outreach.",
-            updatedAt: new Date().toISOString(),
-          };
-        }
-        return next;
-      });
-    }
-
-    return { matchedCount: matchedIds.length, names: matchedNames };
+    dispatch({ type: "SCHEDULE_DRAFTS", founderIds: eligibleIds, config });
+    return { ok: true };
   };
 
-  const resetTemplateToDefault = () => {
-    setCustomTemplate(DEFAULT_EMAIL_TEMPLATE);
-  };
-
-  const reapplyTemplateToDrafts = () => {
-    const next = { ...drafts };
+  const reapplyTemplateToDrafts = (onlyUnedited: boolean) => {
     let count = 0;
-    for (const [id, existing] of Object.entries(drafts)) {
-      if (existing.status === "draft") {
-        const match = rankedFounders.find((r) => r.record.id === id);
-        if (match) {
-          next[id] = buildEmailDraft(match, profile, tone, customTemplate);
-          count++;
-        }
+    for (const d of Object.values(state.drafts)) {
+      if (d.status === "draft" && (!onlyUnedited || !d.manuallyEdited)) {
+        count++;
       }
     }
-    setDrafts(next);
+    dispatch({ type: "REAPPLY_TEMPLATE", onlyUnedited, rankedFounders });
     return count;
   };
 
@@ -478,36 +379,79 @@ export function OutreachProvider({ children }: { children: React.ReactNode }) {
         setViewMode,
         activeTab,
         setActiveTab,
-        profile,
-        updateProfile,
-        applyParsedCv,
-        loadSampleProfile,
+        appMode: state.mode,
+        switchMode,
+        profile: state.profile,
+        updateProfile: (patch) => dispatch({ type: "UPDATE_PROFILE", patch }),
+        applyReviewedCv: (extraction, selected) =>
+          dispatch({ type: "APPLY_REVIEWED_CV", extraction, selected }),
+        resetRealProfile: () => {
+          setSessionAttachment(null);
+          dispatch({ type: "RESET_PROFILE" });
+        },
+        deleteAllLocalData,
         rankedFounders,
-        selectedIds,
-        toggleSelectFounder,
-        selectTopN,
-        clearSelection,
-        inspectedFounderId,
-        setInspectedFounderId,
-        drafts,
-        generateDrafts,
-        updateDraft,
-        deleteDraft,
+        selectedIds: state.selectedIds,
+        toggleSelectFounder: (id) => dispatch({ type: "TOGGLE_SELECT_FOUNDER", id }),
+        setSelectedIds: (ids) => dispatch({ type: "SET_SELECTED_IDS", ids }),
+        selectTopNFiltered,
+        clearSelection: () => dispatch({ type: "SET_SELECTED_IDS", ids: [] }),
+        inspectedFounderId: state.inspectedFounderId,
+        setInspectedFounderId: (id) => dispatch({ type: "SET_INSPECTED_FOUNDER", id }),
+        drafts: state.drafts,
+        generateDrafts: (founderIds, opts) =>
+          dispatch({
+            type: "GENERATE_DRAFTS",
+            founderIds,
+            rankedFounders,
+            tone: opts?.tone,
+            useCustomTemplate: opts?.useCustomTemplate,
+            forceOverwrite: opts?.forceOverwrite,
+          }),
+        updateDraftText: (founderId, patch) =>
+          dispatch({ type: "UPDATE_DRAFT_TEXT", founderId, ...patch }),
+        switchTone: (tone, founderId) =>
+          dispatch({ type: "SWITCH_TONE", tone, founderId, rankedFounders }),
+        applyOllamaSentence: (founderId, sentence, model) =>
+          dispatch({ type: "APPLY_OLLAMA_SENTENCE", founderId, sentence, model }),
+        undoDraftVersion: (founderId) =>
+          dispatch({ type: "UNDO_DRAFT_VERSION", founderId }),
+        deleteDraft: (founderId) => dispatch({ type: "DELETE_DRAFT", founderId }),
         scheduleDrafts,
-        markDraftSentTest,
-        updateStatus,
-        dismissFollowUp,
-        importPastChats,
-        customTemplate,
-        setCustomTemplate,
-        resetTemplateToDefault,
+        cancelSchedule: (founderId) => dispatch({ type: "CANCEL_SCHEDULE", founderId }),
+        recordPreviewOutcome: (founderId, outcome) =>
+          dispatch({
+            type: "RECORD_PREVIEW_OUTCOME",
+            founderId,
+            previewStatus: outcome.previewStatus,
+            recipient: outcome.recipient,
+            previewUrl: outcome.previewUrl,
+            error: outcome.error,
+          }),
+        updateStatus: (founderId, status) =>
+          dispatch({ type: "UPDATE_OUTREACH_STATUS", founderId, status }),
+        dismissFollowUp: (founderId, day) =>
+          dispatch({ type: "DISMISS_FOLLOW_UP", founderId, day }),
+        previewPastChats: (rawText) => previewPastChatMatches(rawText, rankedFounders),
+        commitPastChats: (founderIds) =>
+          dispatch({ type: "COMMIT_PAST_CHATS", founderIds, rankedFounders }),
+        customTemplate: state.customTemplate,
+        setCustomTemplate: (template) => dispatch({ type: "SET_TEMPLATE", template }),
+        resetTemplateToDefault: () =>
+          dispatch({ type: "SET_TEMPLATE", template: DEFAULT_EMAIL_TEMPLATE }),
         reapplyTemplateToDrafts,
-        scheduleConfig,
-        setScheduleConfig,
-        activeDraftId,
-        setActiveDraftId,
-        tone,
-        setTone,
+        scheduleConfig: state.scheduleConfig,
+        setScheduleConfig: (config) => dispatch({ type: "SET_SCHEDULE_CONFIG", config }),
+        activeDraftId: state.activeDraftId,
+        setActiveDraftId: (id, bucket) =>
+          dispatch({ type: "SET_ACTIVE_DRAFT", id, bucket }),
+        messagesBucket: state.messagesBucket,
+        setMessagesBucket: (bucket) => dispatch({ type: "SET_MESSAGES_BUCKET", bucket }),
+        tone: state.tone,
+        sessionAttachment,
+        setSessionAttachment,
+        storageNotice,
+        dismissStorageNotice: () => setStorageNotice(null),
       }}
     >
       {children}
