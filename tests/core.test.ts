@@ -13,9 +13,13 @@ import {
   normalizeCity,
 } from "../src/lib/extractor";
 import { isUserProfileEmpty, rankFoundersForUser } from "../src/lib/matcher";
+import { buildLandingShowcase } from "../src/lib/landingData";
+import { buildWorkspaceSearch, parseWorkspaceRoute } from "../src/lib/routing";
+import { createSampleCvText, SAMPLE_TEST_CV_FILENAME } from "../src/lib/sampleCv";
 import {
   applyTemplateVars,
   buildEmailDraft,
+  composeEmailCopy,
   DEFAULT_EMAIL_TEMPLATE,
   validateOllamaSentence,
   validateTemplate,
@@ -531,5 +535,76 @@ describe("scheduling, pipeline state machine, previews & storage migrations", ()
     const pastPreview = previewPastChatMatches("Razorpay, Kumar", ranked);
     assert.ok(pastPreview.exact.length === 0); // Razorpay matches 2 founders -> requires confirmation!
     assert.ok(pastPreview.ambiguous.length >= 2);
+  });
+
+  it("composes deterministic hero preview copy matching draft templates across tones without timestamps", () => {
+    const ranked = rankFoundersForUser(sampleProfile, records);
+    const topMatch = ranked[0];
+    const builderCopy = composeEmailCopy(topMatch, sampleProfile, "builder");
+    const curiousCopy = composeEmailCopy(topMatch, sampleProfile, "curious");
+    const builtDraft = buildEmailDraft(topMatch, sampleProfile, "builder");
+
+    assert.equal(builderCopy.subject, builtDraft.subject);
+    assert.equal(builderCopy.body, builtDraft.body);
+    assert.equal(builderCopy.aiConnectionSentence, builtDraft.aiConnectionSentence);
+    assert.notEqual(builderCopy.aiConnectionSentence, curiousCopy.aiConnectionSentence);
+    assert.ok(builderCopy.body.includes(builderCopy.aiConnectionSentence));
+  });
+
+  it("builds unique multi-sector landing showcase items accurately from the curated dataset", () => {
+    const result = buildLandingShowcase(records, 12);
+    assert.equal(result.totalFounderCount, records.length);
+    assert.ok(result.uniqueStartupCount >= 35);
+    assert.equal(result.showcase.length, 12);
+
+    const names = new Set(result.showcase.map((s) => s.startupName));
+    assert.equal(names.size, 12);
+    const sectors = new Set(result.showcase.map((s) => s.sector));
+    assert.ok(sectors.size >= 4);
+    assert.ok(result.showcase.every((s) => Boolean(s.founderId) && Boolean(s.city)));
+  });
+
+  it("parses and builds workspace query routes safely with invalid-param fallback", () => {
+    assert.deepEqual(parseWorkspaceRoute(""), {
+      viewMode: "landing",
+      activeTab: "overview",
+    });
+    assert.deepEqual(parseWorkspaceRoute("?view=workspace&tab=directory"), {
+      viewMode: "workspace",
+      activeTab: "directory",
+    });
+    assert.deepEqual(parseWorkspaceRoute("?view=hacked&tab=<script>"), {
+      viewMode: "landing",
+      activeTab: "overview",
+    });
+    assert.deepEqual(parseWorkspaceRoute("?view=workspace&tab=invalid"), {
+      viewMode: "workspace",
+      activeTab: "overview",
+    });
+    assert.equal(buildWorkspaceSearch("landing", "directory"), "");
+    assert.equal(
+      buildWorkspaceSearch("workspace", "email-lab"),
+      "?view=workspace&tab=email-lab"
+    );
+  });
+
+  it("parses the 1-click sample CV fixture cleanly through parseCvFile without warnings", async () => {
+    const raw = createSampleCvText();
+    const encoded = new TextEncoder().encode(raw);
+    const res = await parseCvFile({
+      name: SAMPLE_TEST_CV_FILENAME,
+      size: encoded.byteLength,
+      type: "text/plain",
+      arrayBuffer: async () => encoded.buffer,
+      text: async () => raw,
+    });
+    assert.equal(res.ok, true);
+    if (res.ok) {
+      assert.equal(res.extraction.isScannedWarning, false);
+      assert.equal(res.extraction.colleges[0], "IIT Bombay");
+      assert.ok(res.extraction.companies.includes("Razorpay"));
+      assert.ok(res.extraction.skills.includes("TypeScript"));
+      assert.ok(res.extraction.cities.includes("Bengaluru"));
+    }
   });
 });
