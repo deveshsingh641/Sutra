@@ -1,41 +1,45 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const MODEL_NAME_REGEX = /^[a-zA-Z0-9._:/-]{1,64}$/;
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`ollama:${ip}`, 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { available: false, reason: "Rate limit exceeded." },
+      { status: 429 }
+    );
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3500);
 
   try {
-    const {
-      founderName,
-      startupName,
-      tagline,
-      sharedFacts,
-      userHeadline,
-      model = "llama3.2",
-    } = (await request.json()) as {
-      founderName?: string;
-      startupName?: string;
-      tagline?: string;
-      sharedFacts?: string[];
-      userHeadline?: string;
-      model?: string;
-    };
+    const raw = (await request.json()) as Record<string, unknown>;
+    const founderName = typeof raw.founderName === "string" ? raw.founderName.slice(0, 80) : "Founder";
+    const startupName = typeof raw.startupName === "string" ? raw.startupName.slice(0, 80) : "Startup";
+    const tagline = typeof raw.tagline === "string" ? raw.tagline.slice(0, 220) : "";
+    const userHeadline = typeof raw.userHeadline === "string" ? raw.userHeadline.slice(0, 160) : "";
+    const rawModel = typeof raw.model === "string" ? raw.model : "llama3.2";
+    const safeModel = MODEL_NAME_REGEX.test(rawModel) ? rawModel : "llama3.2";
 
-    const safeModel = MODEL_NAME_REGEX.test(model) ? model : "llama3.2";
-    const safeFounder = (founderName ?? "Founder").slice(0, 80);
-    const safeStartup = (startupName ?? "Startup").slice(0, 80);
-    const safeTagline = (tagline ?? "").slice(0, 220);
-    const safeHeadline = (userHeadline ?? "").slice(0, 160);
-    const safeFacts = (Array.isArray(sharedFacts) ? sharedFacts : [])
+    const safeFacts = (Array.isArray(raw.sharedFacts) ? raw.sharedFacts : [])
       .slice(0, 6)
       .map((f) => String(f).slice(0, 120));
 
-    const prompt = `Write ONE concise, natural, anti-hype sentence (max 32 words) for a cold email to ${safeFounder} at ${safeStartup} (${safeTagline}).
-ONLY reference these verified facts — do not invent anything:
-- Candidate: ${safeHeadline}
-- Shared facts: ${safeFacts.join("; ")}
+    if (safeFacts.length === 0) {
+      return NextResponse.json(
+        { available: false, reason: "No confirmed shared facts to ground Ollama prompt." },
+        { status: 200 }
+      );
+    }
+
+    const prompt = `Write ONE concise, natural, anti-hype sentence (max 28 words) for a cold email to ${founderName} at ${startupName} (${tagline}).
+STRICT RULE: ONLY reference these verified facts — do not invent any college, company, skill, or product familiarity:
+- Candidate: ${userHeadline || "applicant"}
+- Confirmed shared facts: ${safeFacts.join("; ")}
 Output only the single sentence, no quotes.`;
 
     const res = await fetch("http://127.0.0.1:11434/api/generate", {
