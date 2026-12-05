@@ -6,6 +6,7 @@ import {
   ArrowRight,
   CalendarClock,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Loader2,
   Mail,
@@ -83,6 +84,7 @@ export function MessagesView() {
     setActiveTab,
     sessionAttachment,
     setSessionAttachment,
+    showToast,
   } = useOutreach();
 
   const [schedulerOpen, setSchedulerOpen] = useState(false);
@@ -422,55 +424,100 @@ export function MessagesView() {
               })}
             </div>
 
-            <div className="rounded-2xl bg-white border border-black/8 overflow-hidden">
-              {/* Composer Header */}
-              <div className="px-4 sm:px-5 py-3.5 border-b border-black/8 bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs space-y-0.5 min-w-0">
+            <div className="rounded-2xl bg-white border border-black/10 card-elevated overflow-hidden">
+              {/* Email Client Envelope Header */}
+              <div className="px-4 sm:px-5 py-3.5 border-b border-black/8 bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-2.5">
+                <div className="text-xs space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[#14171C]/60">Target:</span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#14171C]/50 w-10">
+                      From
+                    </span>
+                    <span className="font-medium text-[#14171C]">
+                      {profile.name.trim() || "Your Profile"}
+                    </span>
+                    {profile.email.trim() && (
+                      <span className="font-mono text-[11px] text-[#14171C]/60">
+                        &lt;{profile.email.trim()}&gt;
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#14171C]/50 w-10">
+                      Target
+                    </span>
                     <span className="font-semibold text-[#14171C]">
                       {currentMatch.record.founderName}
                     </span>
                     <span className="font-mono text-[#14171C]/65 break-all">
-                      ({candidatePattern?.email ?? `founder@${currentMatch.record.domain}`} · unverified suggestion)
+                      &lt;{candidatePattern?.email ?? `founder@${currentMatch.record.domain}`}&gt;
+                    </span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white border border-black/10 text-[#14171C]/60">
+                      unverified convention
                     </span>
                   </div>
                   {currentDraft.scheduledAt && (
-                    <div className="text-[11px] text-[#0032FF] font-medium">
+                    <div className="text-[11px] text-[#0032FF] font-medium pt-0.5">
                       Simulated schedule: {currentDraft.scheduledAt}
                     </div>
                   )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {(
-                    [
-                      ["builder", "Builder"],
-                      ["alumni", "Alumni"],
-                      ["curious", "Curious"],
-                    ] as const
-                  ).map(([tKey, label]) => (
-                    <button
-                      key={tKey}
-                      type="button"
-                      onClick={() => switchTone(tKey as TonePreset, currentDraft.founderId)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
-                        tone === tKey
-                          ? "bg-[#14171C] text-white border-[#14171C]"
-                          : "bg-white text-[#14171C]/75 border-black/10"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
+                  <div className="inline-flex rounded-lg bg-white border border-black/10 p-0.5">
+                    {(
+                      [
+                        ["builder", "Builder"],
+                        ["alumni", "Alumni"],
+                        ["curious", "Curious"],
+                      ] as const
+                    ).map(([tKey, label]) => (
+                      <button
+                        key={tKey}
+                        type="button"
+                        onClick={() => {
+                          switchTone(tKey as TonePreset, currentDraft.founderId);
+                          showToast(`Applied ${label} hook tone.`, "info");
+                        }}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer ${
+                          tone === tKey
+                            ? "bg-[#14171C] text-white"
+                            : "text-[#14171C]/75 hover:text-[#14171C]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    title="Copy subject and body"
+                    aria-label="Copy subject and body"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(
+                          `Subject: ${currentDraft.subject}\n\n${currentDraft.body}`
+                        );
+                        showToast("Copied subject and email body.");
+                      } catch {
+                        showToast("Clipboard unavailable — select text to copy.", "warn");
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-black/10 bg-white hover:bg-[#F3F5F8] text-[11px] font-medium cursor-pointer"
+                  >
+                    <Copy className="w-3 h-3" /> Copy
+                  </button>
 
                   {currentDraft.versions.length > 0 && (
                     <button
                       type="button"
                       title="Undo last draft change"
                       aria-label="Undo last draft change"
-                      onClick={() => undoDraftVersion(currentDraft.founderId)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-black/10 bg-white hover:bg-[#F3F5F8] text-[11px] font-medium cursor-pointer"
+                      onClick={() => {
+                        undoDraftVersion(currentDraft.founderId);
+                        showToast("Reverted to previous draft snapshot.", "info");
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-black/10 bg-white hover:bg-[#F3F5F8] text-[11px] font-medium cursor-pointer"
                     >
                       <Undo2 className="w-3 h-3" /> Undo
                     </button>
@@ -488,6 +535,7 @@ export function MessagesView() {
                           tone,
                           forceOverwrite: true,
                         });
+                        showToast("Regenerated draft cleanly.", "info");
                       }
                     }}
                     className="p-1.5 rounded-lg border border-black/10 bg-white hover:bg-[#F3F5F8] cursor-pointer"
@@ -505,6 +553,7 @@ export function MessagesView() {
                   </label>
                   <input
                     id="draft-subject"
+                    name="draftSubject"
                     value={currentDraft.subject}
                     onChange={(e) =>
                       updateDraftText(currentDraft.founderId, { subject: e.target.value })
@@ -514,20 +563,25 @@ export function MessagesView() {
                 </div>
 
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <label htmlFor="draft-body" className="text-[11px] font-semibold uppercase tracking-wider text-[#14171C]/60">
                       Email Body (Manual edits preserved on tone switch)
                     </label>
                     <span
-                      className={`text-[11px] font-mono ${
-                        wordCount > 140 ? "text-amber-700" : "text-[#14171C]/60"
+                      className={`text-[11px] font-mono px-2 py-0.5 rounded-full border ${
+                        wordCount > 135
+                          ? "bg-amber-50 text-amber-800 border-amber-200"
+                          : wordCount >= 70
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-[#F3F5F8] text-[#14171C]/65 border-black/10"
                       }`}
                     >
-                      {wordCount} words {wordCount > 140 ? "(consider trimming <130)" : "(ideal <130)"} · autosaved
+                      {wordCount} words · {wordCount > 135 ? "trim <130" : "sweet spot"} · autosaved
                     </span>
                   </div>
                   <textarea
                     id="draft-body"
+                    name="draftBody"
                     rows={9}
                     value={currentDraft.body}
                     onChange={(e) =>
@@ -538,7 +592,7 @@ export function MessagesView() {
                 </div>
 
                 {/* Highlighted Fact-Verification Preview + Evidence */}
-                <div className="rounded-xl bg-[#FAFBFD] border border-black/8 p-4 space-y-2.5">
+                <div className="rounded-xl bg-[#F8FAFF] border border-[#0032FF]/15 border-l-[3px] border-l-[#0032FF] p-4 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0032FF] flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" /> Grounded Hook Check
@@ -728,7 +782,7 @@ export function MessagesView() {
             </div>
 
             {/* Safe Test Preview Card */}
-            <div className="rounded-2xl bg-white border border-black/8 p-4 sm:p-5 space-y-3">
+            <div className="rounded-2xl bg-white border border-black/10 card-elevated p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[#14171C]">
                   Safe Test Preview (Does Not Mark Contacted)
@@ -743,6 +797,8 @@ export function MessagesView() {
 
               <div className="flex flex-wrap gap-2">
                 <input
+                  id="test-preview-email"
+                  name="testPreviewEmail"
                   type="email"
                   aria-label="Your personal email address for safe test preview"
                   value={testEmailInput}
@@ -776,6 +832,8 @@ export function MessagesView() {
               {sessionAttachment && currentDraft.attachResume && (
                 <label className="flex items-start gap-2 text-xs text-[#14171C]/75 cursor-pointer bg-[#FAFBFD] border border-black/8 rounded-xl p-2.5">
                   <input
+                    id="consent-ethereal-upload"
+                    name="consentThirdParty"
                     type="checkbox"
                     checked={consentThirdParty}
                     onChange={(e) => setConsentThirdParty(e.target.checked)}
@@ -834,7 +892,7 @@ export function MessagesView() {
           </div>
 
           {/* Right: Side-by-Side Founder Dossier */}
-          <div className="lg:col-span-5 min-w-0 rounded-2xl bg-white border border-black/8 p-5 lg:sticky lg:top-6 max-h-[84vh] overflow-y-auto">
+          <div className="lg:col-span-5 min-w-0 rounded-2xl bg-white border border-black/10 card-elevated p-5 lg:sticky lg:top-6 max-h-[84vh] overflow-y-auto">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#14171C]/60 pb-3 mb-4 border-b border-black/8">
               Side-by-Side Founder Evidence
             </div>

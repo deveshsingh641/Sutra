@@ -200,27 +200,28 @@ export function PipelineView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {(
           [
-            ["All", Object.keys(drafts).length, "all"],
-            ["Drafts", counts.draft, "draft"],
-            ["Scheduled (Sim)", counts.scheduled, "scheduled"],
-            ["Contacted (Real)", counts.contacted, "contacted"],
-            ["Replied", counts.replied, "replied"],
-            ["Completed", counts.completed, "completed"],
-            ["Archived", counts.archived, "archived"],
+            ["All", Object.keys(drafts).length, "all", "bg-[#14171C]"],
+            ["Drafts", counts.draft, "draft", "bg-slate-400"],
+            ["Scheduled (Sim)", counts.scheduled, "scheduled", "bg-[#0032FF]"],
+            ["Contacted (Real)", counts.contacted, "contacted", "bg-amber-500"],
+            ["Replied", counts.replied, "replied", "bg-emerald-500"],
+            ["Completed", counts.completed, "completed", "bg-indigo-500"],
+            ["Archived", counts.archived, "archived", "bg-gray-400"],
           ] as const
-        ).map(([label, val, filterVal]) => (
+        ).map(([label, val, filterVal, dotClass]) => (
           <button
             key={label}
             type="button"
             onClick={() => setFilterStatus(filterVal)}
-            className={`text-left rounded-2xl bg-white border p-3.5 transition cursor-pointer ${
+            className={`text-left rounded-2xl bg-white border card-elevated p-3.5 transition cursor-pointer ${
               filterStatus === filterVal
-                ? "border-[#0032FF]"
+                ? "border-[#0032FF] ring-1 ring-[#0032FF]/20"
                 : "border-black/8 hover:border-black/20"
             }`}
           >
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#14171C]/60">
-              {label}
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#14171C]/60">
+              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} />
+              <span className="truncate">{label}</span>
             </div>
             <div className="font-mono text-xl font-bold text-[#14171C] mt-1">
               {val}
@@ -230,10 +231,12 @@ export function PipelineView() {
       </div>
 
       {/* Search + Preview Info Bar */}
-      <div className="rounded-2xl bg-white border border-black/8 p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white border border-black/8 card-elevated p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-[#14171C]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
+            id="pipeline-search"
+            name="pipelineSearch"
             aria-label="Search pipeline records"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -255,13 +258,13 @@ export function PipelineView() {
             return (
               <div
                 key={colStatus}
-                className="rounded-2xl bg-white border border-black/8 p-3 space-y-2.5 min-h-[180px]"
+                className="rounded-2xl bg-[#FAFBFD] border border-black/10 p-3 space-y-2.5 min-h-[190px]"
               >
                 <div className="flex items-center justify-between border-b border-black/8 pb-2">
                   <span className="text-xs font-semibold text-[#14171C]">
                     {meta.label}
                   </span>
-                  <span className="font-mono text-[11px] text-[#14171C]/60">
+                  <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-black/8 text-[#14171C]/70">
                     {colItems.length}
                   </span>
                 </div>
@@ -273,7 +276,7 @@ export function PipelineView() {
                   colItems.map(({ draft, match }) => (
                     <div
                       key={draft.founderId}
-                      className="rounded-xl bg-[#FAFBFD] border border-black/8 p-3 space-y-2"
+                      className="rounded-xl bg-white border border-black/10 shadow-xs p-3 space-y-2 hover:border-[#0032FF]/35 transition"
                     >
                       <div>
                         <div className="text-xs font-semibold text-[#14171C]">
@@ -303,7 +306,7 @@ export function PipelineView() {
           })}
         </div>
       ) : (
-        <div className="rounded-2xl bg-white border border-black/8 overflow-hidden">
+        <div className="rounded-2xl bg-white border border-black/8 card-elevated overflow-hidden">
           {entries.length === 0 ? (
             <div className="p-10 text-center text-sm text-[#14171C]/60">
               No records match this stage or search query.

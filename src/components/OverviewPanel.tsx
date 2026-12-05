@@ -56,12 +56,17 @@ export function OverviewPanel() {
       (d) => d.status === "replied" || d.status === "completed"
     ).length;
     const manuallyContacted = draftList.filter((d) => d.status === "contacted").length;
+    const totalFunnel = Math.max(
+      1,
+      existingDrafts + scheduledSandbox + manuallyContacted + realReplies
+    );
     return {
       existingDrafts,
       scheduledSandbox,
       previewsCreated,
       realReplies,
       manuallyContacted,
+      totalFunnel,
     };
   }, [draftList]);
 
@@ -214,44 +219,119 @@ export function OverviewPanel() {
       {/* Real-Derived KPI Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
-          { label: "Profile Complete", value: `${profileCompletion}%`, icon: FileText, tab: "onboarding" as const },
-          { label: "Founders Ranked", value: String(rankedFounders.length), icon: Users, tab: "directory" as const },
-          { label: "Active Drafts", value: String(metrics.existingDrafts), icon: Mail, tab: "messages" as const },
-          { label: "Scheduled (Sim)", value: String(metrics.scheduledSandbox), icon: CalendarClock, tab: "pipeline" as const },
-          { label: "Test Previews", value: String(metrics.previewsCreated), icon: Eye, tab: "messages" as const },
-          { label: "Real Replies", value: String(metrics.realReplies), icon: MessageSquare, tab: "pipeline" as const },
-        ].map((card) => (
-          <button
-            key={card.label}
-            type="button"
-            onClick={() => setActiveTab(card.tab)}
-            className="text-left rounded-2xl bg-white border border-black/8 p-4 hover:border-[#0032FF]/35 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0032FF]"
-          >
-            <div className="flex items-center justify-between text-[#14171C]/60 mb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">
-                {card.label}
-              </span>
-              <card.icon className="w-3.5 h-3.5 text-[#0032FF]" />
-            </div>
-            <div className="font-mono text-2xl font-bold text-[#14171C]">{card.value}</div>
-          </button>
-        ))}
+          { label: "Profile Complete", value: `${profileCompletion}%`, ring: profileCompletion, icon: FileText, tab: "onboarding" as const },
+          { label: "Founders Ranked", value: String(rankedFounders.length), ring: null, icon: Users, tab: "directory" as const },
+          { label: "Active Drafts", value: String(metrics.existingDrafts), ring: null, icon: Mail, tab: "messages" as const },
+          { label: "Scheduled (Sim)", value: String(metrics.scheduledSandbox), ring: null, icon: CalendarClock, tab: "pipeline" as const },
+          { label: "Test Previews", value: String(metrics.previewsCreated), ring: null, icon: Eye, tab: "messages" as const },
+          { label: "Real Replies", value: String(metrics.realReplies), ring: null, icon: MessageSquare, tab: "pipeline" as const },
+        ].map((card) => {
+          const circumference = 2 * Math.PI * 12;
+          const dashOffset =
+            card.ring !== null ? circumference * (1 - card.ring / 100) : 0;
+          return (
+            <button
+              key={card.label}
+              type="button"
+              onClick={() => setActiveTab(card.tab)}
+              className="text-left rounded-2xl bg-white border border-black/8 card-elevated p-4 hover:border-[#0032FF]/40 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0032FF]"
+            >
+              <div className="flex items-center justify-between text-[#14171C]/60 mb-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider">
+                  {card.label}
+                </span>
+                <card.icon className="w-3.5 h-3.5 text-[#0032FF]" />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-mono text-2xl font-bold text-[#14171C]">{card.value}</div>
+                {card.ring !== null && (
+                  <svg className="w-8 h-8 -rotate-90 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+                    <circle
+                      cx="16"
+                      cy="16"
+                      r="12"
+                      fill="none"
+                      stroke="#E8EEFF"
+                      strokeWidth="3.5"
+                    />
+                    <circle
+                      cx="16"
+                      cy="16"
+                      r="12"
+                      fill="none"
+                      stroke="#0032FF"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeDasharray={circumference}
+                      strokeDashoffset={dashOffset}
+                    />
+                  </svg>
+                )}
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Recommended Next Action Banner */}
-      <div className="rounded-2xl bg-white border border-[#0032FF]/20 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-[#E8EEFF] text-[#0032FF] flex items-center justify-center shrink-0">
+      {/* Pipeline Funnel Strip */}
+      <div className="rounded-2xl bg-white border border-black/8 card-elevated px-4 sm:px-5 py-3.5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-[#14171C]">Outreach Pipeline Mix</span>
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#14171C]/70">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-slate-400" /> Draft ({metrics.existingDrafts})
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#0032FF]" /> Scheduled ({metrics.scheduledSandbox})
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-amber-500" /> Contacted ({metrics.manuallyContacted})
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" /> Replied/Done ({metrics.realReplies})
+            </span>
+          </div>
+        </div>
+        <div className="h-2 w-full rounded-full bg-[#F3F5F8] overflow-hidden flex">
+          {draftList.length === 0 ? (
+            <div className="h-full w-full bg-[#F3F5F8]" />
+          ) : (
+            <>
+              <div
+                className="h-full bg-slate-400 transition-all"
+                style={{ width: `${(metrics.existingDrafts / metrics.totalFunnel) * 100}%` }}
+              />
+              <div
+                className="h-full bg-[#0032FF] transition-all"
+                style={{ width: `${(metrics.scheduledSandbox / metrics.totalFunnel) * 100}%` }}
+              />
+              <div
+                className="h-full bg-amber-500 transition-all"
+                style={{ width: `${(metrics.manuallyContacted / metrics.totalFunnel) * 100}%` }}
+              />
+              <div
+                className="h-full bg-emerald-500 transition-all"
+                style={{ width: `${(metrics.realReplies / metrics.totalFunnel) * 100}%` }}
+              />
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* High-Contrast Recommended Next Action Banner */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#14171C] to-[#1f2633] text-white p-5 sm:p-6 shadow-md flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 text-[#7aa2ff] flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5" />
           </div>
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#0032FF]">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7aa2ff]">
               Recommended Next Step
             </div>
-            <h2 className="text-base font-semibold text-[#14171C] mt-0.5">
+            <h2 className="text-base font-semibold text-white mt-0.5">
               {recommendedAction.title}
             </h2>
-            <p className="text-xs text-[#14171C]/65 mt-0.5 max-w-2xl">
+            <p className="text-xs text-white/75 mt-0.5 max-w-2xl leading-relaxed">
               {recommendedAction.desc}
             </p>
           </div>
@@ -259,7 +339,7 @@ export function OverviewPanel() {
         <button
           type="button"
           onClick={recommendedAction.action}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0032FF] text-white text-xs font-semibold hover:bg-[#0028cc] transition cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0032FF] text-white text-xs font-semibold hover:bg-[#1a47ff] shadow-sm transition cursor-pointer shrink-0"
         >
           {recommendedAction.cta} <ArrowRight className="w-3.5 h-3.5" />
         </button>
@@ -267,7 +347,7 @@ export function OverviewPanel() {
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Highest-Relevance Matches */}
-        <div className="lg:col-span-7 min-w-0 rounded-2xl bg-white border border-black/8 p-4 sm:p-5 space-y-4">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl bg-white border border-black/8 card-elevated p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-[#14171C]">
@@ -313,13 +393,19 @@ export function OverviewPanel() {
                     >
                       {m.record.avatarInitials}
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold text-[#14171C] truncate">
                         {m.record.founderName} ·{" "}
                         <span className="text-[#0032FF]">{m.record.startupName}</span>
                       </div>
                       <div className="text-xs text-[#14171C]/65 truncate">
                         {m.relevanceReason}
+                      </div>
+                      <div className="mt-1.5 h-1 w-28 max-w-full rounded-full bg-[#F3F5F8] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#0032FF]"
+                          style={{ width: `${Math.min(100, m.score)}%` }}
+                        />
                       </div>
                     </div>
                   </div>

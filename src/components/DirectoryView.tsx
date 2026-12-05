@@ -317,7 +317,7 @@ export function DirectoryView() {
                 return (
                   <div
                     key={item.record.id}
-                    className="rounded-2xl bg-white border border-black/10 p-4 space-y-3"
+                    className="rounded-2xl bg-white border border-black/10 card-elevated p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-2.5 min-w-0">
@@ -343,9 +343,19 @@ export function DirectoryView() {
                           </div>
                         </div>
                       </div>
-                      <span className="font-mono text-xs font-semibold text-[#0032FF] bg-[#E8EEFF] px-2 py-0.5 rounded shrink-0">
-                        {item.isProfileIncomplete ? "—" : `${item.score} pts`}
-                      </span>
+                      <div className="text-right shrink-0 space-y-1">
+                        <span className="inline-block font-mono text-xs font-semibold text-[#0032FF] bg-[#E8EEFF] px-2 py-0.5 rounded">
+                          {item.isProfileIncomplete ? "—" : `${item.score} pts`}
+                        </span>
+                        {!item.isProfileIncomplete && (
+                          <div className="w-12 h-1 rounded-full bg-[#F3F5F8] overflow-hidden ml-auto">
+                            <div
+                              className="h-full rounded-full bg-[#0032FF]"
+                              style={{ width: `${Math.min(100, item.score)}%` }}
+                            />
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -387,7 +397,7 @@ export function DirectoryView() {
             </div>
 
             {/* Desktop Table (>= md) */}
-            <div className="hidden md:block rounded-2xl bg-white border border-black/8 overflow-hidden">
+            <div className="hidden md:block rounded-2xl bg-white border border-black/8 card-elevated overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -487,9 +497,19 @@ export function DirectoryView() {
                             )}
                           </td>
                           <td className="py-3 pr-4 pl-2 text-right">
-                            <span className="font-mono text-xs font-semibold text-[#0032FF] bg-[#E8EEFF] px-2 py-0.5 rounded-md">
-                              {item.isProfileIncomplete ? "—" : `${item.score}`}
-                            </span>
+                            <div className="inline-flex flex-col items-end gap-1">
+                              <span className="font-mono text-xs font-semibold text-[#0032FF] bg-[#E8EEFF] px-2 py-0.5 rounded-md">
+                                {item.isProfileIncomplete ? "—" : `${item.score} pts`}
+                              </span>
+                              {!item.isProfileIncomplete && (
+                                <div className="w-12 h-1 rounded-full bg-[#F3F5F8] overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-[#0032FF]"
+                                    style={{ width: `${Math.min(100, item.score)}%` }}
+                                  />
+                                </div>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -501,7 +521,7 @@ export function DirectoryView() {
           </div>
 
           {/* Desktop Right Slide-Over Dossier */}
-          <div className="hidden lg:block lg:col-span-4 min-w-0 rounded-2xl bg-white border border-black/8 p-5 lg:sticky lg:top-24 max-h-[80vh] overflow-y-auto">
+          <div className="hidden lg:block lg:col-span-4 min-w-0 rounded-2xl bg-white border border-black/8 card-elevated p-5 lg:sticky lg:top-24 max-h-[80vh] overflow-y-auto">
             {inspectedMatch && (
               <FounderDossier
                 match={inspectedMatch}

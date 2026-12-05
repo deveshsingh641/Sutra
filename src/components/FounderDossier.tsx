@@ -30,15 +30,20 @@ export function FounderDossier({
 }: FounderDossierProps) {
   const { record, score, connections, scoreBreakdown, relevanceReason, isProfileIncomplete } =
     match;
-  const [showBreakdown, setShowBreakdown] = useState(false);
+  const [showBreakdown, setShowBreakdown] = useState(!compact);
 
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
+      <div
+        className="flex items-start justify-between gap-3 rounded-xl p-3 border border-black/8"
+        style={{
+          background: `linear-gradient(135deg, ${record.accentHue}12 0%, #FAFBFD 65%)`,
+        }}
+      >
         <div className="flex items-start gap-3 min-w-0">
           <div
-            className="w-11 h-11 rounded-xl text-white font-semibold text-sm flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-xl text-white font-semibold text-sm flex items-center justify-center shrink-0 shadow-xs"
             style={{ backgroundColor: record.accentHue }}
           >
             {record.avatarInitials}
@@ -135,22 +140,35 @@ export function FounderDossier({
         )}
 
         {showBreakdown && (
-          <div className="pt-2 border-t border-black/8 space-y-1.5">
-            {scoreBreakdown.map((item) => (
-              <div
-                key={item.axis}
-                className="flex items-center justify-between gap-2 text-[11px]"
-              >
-                <div className="min-w-0">
-                  <span className="font-medium text-[#14171C]">{item.axis}</span>{" "}
-                  <span className="text-[#14171C]/55">({item.basis})</span>
+          <div className="pt-2.5 border-t border-black/8 space-y-2.5">
+            {scoreBreakdown.map((item) => {
+              const pct =
+                item.maxPoints > 0
+                  ? Math.round((item.points / item.maxPoints) * 100)
+                  : 0;
+              return (
+                <div key={item.axis} className="space-y-1 text-[11px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-medium text-[#14171C]">{item.axis}</span>{" "}
+                      <span className="text-[#14171C]/50">({item.basis})</span>
+                    </div>
+                    <span className="font-mono font-semibold text-[#0032FF] shrink-0">
+                      {item.points}/{item.maxPoints}
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-white border border-black/5 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        item.points > 0 ? "bg-[#0032FF]" : "bg-transparent"
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
                   <div className="text-[#14171C]/60 truncate">{item.detail}</div>
                 </div>
-                <span className="font-mono font-semibold text-[#0032FF] shrink-0">
-                  {item.points}/{item.maxPoints}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -208,15 +226,13 @@ export function FounderDossier({
 
       {/* Education */}
       <div>
-        <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#14171C]/60 mb-2">
+        <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#14171C]/60 mb-2.5">
           <GraduationCap className="w-3.5 h-3.5" /> Education
         </div>
-        <div className="space-y-2">
+        <div className="relative pl-4 border-l border-black/10 space-y-2.5">
           {record.education.map((edu, idx) => (
-            <div
-              key={idx}
-              className="rounded-xl bg-[#FAFBFD] border border-black/8 px-3.5 py-2"
-            >
+            <div key={idx} className="relative">
+              <span className="w-2 h-2 rounded-full bg-white border-2 border-[#0032FF] absolute -left-[20.5px] top-1.5" />
               <div className="text-sm font-medium text-[#14171C]">{edu.school}</div>
               <div className="text-xs text-[#14171C]/65">
                 {edu.degree}
