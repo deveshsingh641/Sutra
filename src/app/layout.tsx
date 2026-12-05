@@ -21,9 +21,27 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ||
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "http://localhost:3000")
+  ),
   title: "Sutra — Cold Outreach for Indian Startups",
   description:
     "Match with Indian startup founders on shared background, write one honest personalized sentence, review side-by-side, and track every outreach.",
+  openGraph: {
+    title: "Sutra — Cold Outreach for Indian Startups",
+    description:
+      "Rank 44 Indian startup founders on shared background, write one factual connection sentence, and preview safely with zero paid API keys.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sutra — Cold Outreach for Indian Startups",
+    description:
+      "Local-first startup discovery and safe cold-outreach workspace for founders in India.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

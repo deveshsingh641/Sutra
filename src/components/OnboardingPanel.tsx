@@ -17,6 +17,7 @@ import {
 import { useOutreach } from "@/context/OutreachContext";
 import { extractProfileFromText } from "@/lib/extractor";
 import { MAX_PREVIEW_ATTACHMENT_BYTES } from "@/lib/safety";
+import { createSampleCvText, SAMPLE_TEST_CV_FILENAME } from "@/lib/sampleCv";
 import type { PendingCvExtraction } from "@/types";
 import { ModalDialog } from "./ModalDialog";
 
@@ -348,6 +349,27 @@ export function OnboardingPanel() {
         <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg bg-[#F3F5F8] text-[#14171C] border border-black/8">
           <Upload className="w-3.5 h-3.5" /> {uploading ? "Parsing..." : "Choose CV"}
         </span>
+      </div>
+
+      {/* 1-Click Evaluator Sample CV Trigger (outside dropzone role="button" for clean accessibility) */}
+      <div className="rounded-xl bg-[#FAFBFD] border border-black/8 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-[#14171C]/70">
+          Testing Sutra without a local PDF handy? Parse a sample text CV through the same server extractor &amp; review step.
+        </span>
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={() => {
+            const sampleText = createSampleCvText();
+            const sampleFile = new File([sampleText], SAMPLE_TEST_CV_FILENAME, {
+              type: "text/plain",
+            });
+            handleFileUpload(sampleFile);
+          }}
+          className="px-3 py-1.5 rounded-lg bg-white border border-black/12 hover:border-[#0032FF]/45 text-xs font-semibold text-[#0032FF] transition cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          {uploading ? "Parsing Sample..." : "Test with Sample CV (.txt)"}
+        </button>
       </div>
 
       {uploadError && (
