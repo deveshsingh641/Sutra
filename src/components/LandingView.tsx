@@ -1,285 +1,254 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, CheckCircle2, FileText, ShieldCheck, Sparkles, Users } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  FileText,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { useOutreach } from "@/context/OutreachContext";
+import { SAMPLE_PROFILES, withComputedFacts } from "@/lib/outreachReducer";
+import { rankFoundersForUser } from "@/lib/matcher";
+import startupsData from "@/data/startups.json";
+import type { FounderRecord } from "@/types";
 
 export function LandingView() {
-  const { setViewMode, setActiveTab, rankedFounders, loadSampleProfile } = useOutreach();
+  const { setViewMode, setActiveTab, switchMode } = useOutreach();
 
-  const enterWorkspace = (tab: "onboarding" | "directory" | "messages" | "email-lab" = "onboarding") => {
+  const startRealWorkspace = (tab: "overview" | "onboarding" | "directory" | "email-lab" = "onboarding") => {
+    switchMode("real");
     setActiveTab(tab);
     setViewMode("workspace");
   };
 
-  const topThree = rankedFounders.slice(0, 3);
+  const startDemoWorkspace = () => {
+    switchMode("demo", "fullstack-ai");
+    setActiveTab("overview");
+    setViewMode("workspace");
+  };
+
+  const demoPreviewMatches = rankFoundersForUser(
+    withComputedFacts(SAMPLE_PROFILES["fullstack-ai"]),
+    startupsData as FounderRecord[]
+  ).slice(0, 3);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F5F8] text-[#14171C]">
-      {/* Daytime Sky Hero */}
-      <header className="sky-hero relative overflow-hidden border-b border-black/5">
-        <nav className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#0032FF] text-white flex items-center justify-center font-editorial text-lg font-medium shadow-sm">
+      {/* Restrained Linear/Notion-inspired Header */}
+      <header className="bg-white border-b border-black/8">
+        <nav className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#0032FF] text-white flex items-center justify-center font-editorial text-lg font-medium">
               S
             </div>
             <span className="font-editorial text-2xl tracking-tight text-[#14171C]">
               Sutra
             </span>
-            <span className="ml-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/75 text-[#0032FF] border border-[#0032FF]/15">
-              India Startups Edition
+            <span className="hidden sm:inline-block ml-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#E8EEFF] text-[#0032FF]">
+              India Startups
             </span>
           </div>
 
-          <div className="flex items-center gap-5 text-sm">
+          <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm">
             <button
-              onClick={() => enterWorkspace("directory")}
-              className="text-[#14171C]/75 hover:text-[#14171C] transition cursor-pointer"
+              type="button"
+              onClick={startDemoWorkspace}
+              className="px-3 py-2 rounded-lg text-[#14171C]/75 hover:bg-[#F3F5F8] font-medium transition cursor-pointer"
             >
-              Founders Pool ({rankedFounders.length})
+              Try Demo
             </button>
             <button
-              onClick={() => enterWorkspace("email-lab")}
-              className="text-[#14171C]/75 hover:text-[#14171C] transition cursor-pointer hidden sm:inline"
+              type="button"
+              onClick={() => startRealWorkspace("onboarding")}
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-[#0032FF] text-white font-medium hover:bg-[#0028cc] transition cursor-pointer"
             >
-              Email & MX Lab
-            </button>
-            <button
-              onClick={() => enterWorkspace("onboarding")}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0032FF] text-white font-medium hover:bg-[#0028cc] transition shadow-sm cursor-pointer"
-            >
-              Open Workspace <ArrowRight className="w-3.5 h-3.5" />
+              Start Your Profile <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </nav>
-
-        <div className="max-w-4xl mx-auto px-6 pt-12 pb-16 text-center">
-          <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 backdrop-blur border border-black/5 text-xs font-medium text-[#14171C]/80 mb-6">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0032FF]" />
-            Zero API keys · Open-source & local-first · Safe test-send sandbox
-          </p>
-          <h1 className="font-editorial text-5xl sm:text-7xl leading-[0.98] text-[#14171C] mb-6">
-            Cold emails to Indian founders that read like you wrote them.
-          </h1>
-          <p className="text-base sm:text-lg text-[#14171C]/70 max-w-2xl mx-auto mb-8 leading-relaxed">
-            Upload your CV, see every fact Sutra extracts, rank {rankedFounders.length} curated startup founders across Bengaluru, Mumbai, Delhi-NCR, and Chennai by real shared ground, and review one honest personalized sentence side-by-side.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={() => enterWorkspace("onboarding")}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0032FF] text-white font-medium text-sm hover:bg-[#0028cc] transition shadow-md cursor-pointer"
-            >
-              Try it out <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => {
-                loadSampleProfile("fullstack-ai");
-                enterWorkspace("directory");
-              }}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/90 text-[#14171C] font-medium text-sm border border-black/10 hover:bg-white transition cursor-pointer"
-            >
-              Explore Ranked Founders
-            </button>
-          </div>
-        </div>
-
-        {/* Floating App Preview Frame */}
-        <div className="max-w-5xl mx-auto px-6 pb-14">
-          <div className="rounded-2xl bg-white/95 backdrop-blur border border-black/10 shadow-[0_24px_60px_-15px_rgba(10,21,66,0.18)] overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-black/5 bg-[#F8FAFC] flex items-center justify-between text-xs text-[#14171C]/60">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E2E8F0]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E2E8F0]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E2E8F0]" />
-                <span className="ml-2 font-mono text-[11px]">sutra / workspace / messages</span>
-              </div>
-              <span className="text-[#0032FF] font-medium">Live Preview</span>
-            </div>
-
-            <div className="grid md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-black/5">
-              {/* Mini Ranked Pool */}
-              <div className="md:col-span-5 p-5 bg-[#FAFBFD]">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#14171C]/50">
-                    Top Ranked Matches
-                  </span>
-                  <span className="text-xs font-mono text-[#0032FF]">{rankedFounders.length} curated</span>
-                </div>
-                <div className="space-y-2.5">
-                  {topThree.map((item, idx) => (
-                    <div
-                      key={item.record.id}
-                      onClick={() => enterWorkspace("directory")}
-                      className={`p-3 rounded-xl border transition cursor-pointer ${
-                        idx === 0
-                          ? "bg-white border-[#0032FF]/40 shadow-sm"
-                          : "bg-white/70 border-black/5 hover:bg-white"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className="w-8 h-8 rounded-full text-white text-xs font-semibold flex items-center justify-center"
-                            style={{ backgroundColor: item.record.accentHue }}
-                          >
-                            {item.record.avatarInitials}
-                          </div>
-                          <div>
-                            <div className="text-sm font-semibold text-[#14171C]">
-                              {item.record.founderName}
-                            </div>
-                            <div className="text-xs text-[#14171C]/60">
-                              {item.record.founderRole} · {item.record.startupName}
-                            </div>
-                          </div>
-                        </div>
-                        <span className="text-xs font-mono font-semibold text-[#0032FF] bg-[#E8EEFF] px-2 py-0.5 rounded-md">
-                          {item.score}%
-                        </span>
-                      </div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {item.connections.slice(0, 2).map((c) => (
-                          <span
-                            key={c.label}
-                            className="text-[11px] px-2 py-0.5 rounded-full bg-[#F3F5F8] text-[#14171C]/75 border border-black/5"
-                          >
-                            {c.label}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mini Highlighted Draft */}
-              <div className="md:col-span-7 p-5 bg-white">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#14171C]/50">
-                    Constrained Personalization
-                  </span>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#E8EEFF] text-[#0032FF] font-medium">
-                    1 verifiable sentence highlighted
-                  </span>
-                </div>
-                {topThree[0] && (
-                  <div className="rounded-xl border border-black/10 p-4 text-sm leading-relaxed space-y-3 text-[#14171C]/85">
-                    <div className="text-xs text-[#14171C]/55 border-b border-black/5 pb-2 font-mono">
-                      Subject: Founding Engineering Intern — {topThree[0].record.startupName} ({topThree[0].primaryConnection})
-                    </div>
-                    <p>Hi {topThree[0].record.founderName.split(" ")[0]},</p>
-                    <p>
-                      <span className="ai-highlight">
-                        I&apos;ve been building hands-on with TypeScript &amp; AI Agents and follow {topThree[0].record.startupName}&apos;s work in {topThree[0].record.sector} closely.
-                      </span>
-                    </p>
-                    <p className="text-[#14171C]/70">
-                      I&apos;m Aarav, a final-year CS student shipping Next.js and Python tools. Would you be open to a brief 15-minute chat next week?
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
       </header>
 
-      {/* Hub & Ecosystem Strip */}
-      <section className="border-b border-black/5 bg-white py-5">
-        <div className="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#14171C]/55">
-          <span className="font-medium uppercase tracking-wider">Curated Indian Startups Across</span>
-          <div className="flex flex-wrap items-center gap-6 font-medium text-[#14171C]/75">
-            <span>Sarvam AI</span>
-            <span>Composio</span>
-            <span>Bolna AI (YC F25)</span>
-            <span>Cardboard (YC W26)</span>
-            <span>SigNoz</span>
-            <span>Razorpay</span>
-            <span>Appsmith</span>
-            <span>Sprinto</span>
+      {/* Hero */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 w-full">
+        <div className="max-w-3xl mx-auto text-center space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/8 text-xs font-medium text-[#14171C]/80">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0032FF]" />
+            Local-first · Zero paid API keys · Real founders are never emailed
+          </div>
+
+          <h1 className="font-editorial text-4xl sm:text-6xl leading-[1.03] text-[#14171C]">
+            Thoughtful cold outreach to Indian startup founders.
+          </h1>
+
+          <p className="text-sm sm:text-base text-[#14171C]/70 max-w-2xl mx-auto leading-relaxed">
+            Upload your CV and review every extracted fact before applying it. Rank{" "}
+            {startupsData.length} curated Indian startup founders on transparent shared ground, edit one verified connection sentence beside their dossier, and preview safely in your own inbox.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => startRealWorkspace("onboarding")}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0032FF] text-white font-medium text-sm hover:bg-[#0028cc] transition cursor-pointer"
+            >
+              Start With Your Profile <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={startDemoWorkspace}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#14171C] font-medium text-sm border border-black/10 hover:border-[#0032FF]/40 transition cursor-pointer"
+            >
+              Explore Demo Workspace
+            </button>
+          </div>
+        </div>
+
+        {/* Authentic Product Preview Card (Clearly labeled Demo Data) */}
+        <div className="mt-10 rounded-2xl bg-white border border-black/10 shadow-sm overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-black/8 bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-2 text-xs text-[#14171C]/65">
+            <span className="font-mono text-[11px]">
+              sutra / demo-preview · IIT Delhi sample profile
+            </span>
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+              Sample Demo Preview
+            </span>
+          </div>
+
+          <div className="grid md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-black/8">
+            <div className="md:col-span-5 p-5 bg-[#FAFBFD] space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#14171C]/60">
+                <span>Ranked Pool</span>
+                <span className="font-mono text-[#0032FF]">{startupsData.length} founders</span>
+              </div>
+              {demoPreviewMatches.map((item, idx) => (
+                <div
+                  key={item.record.id}
+                  className={`p-3 rounded-xl border ${
+                    idx === 0
+                      ? "bg-white border-[#0032FF]/35"
+                      : "bg-white/80 border-black/8"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#14171C] truncate">
+                        {item.record.founderName}
+                      </div>
+                      <div className="text-xs text-[#14171C]/60 truncate">
+                        {item.record.founderRole} · {item.record.startupName}
+                      </div>
+                    </div>
+                    <span className="font-mono text-xs font-semibold text-[#0032FF] bg-[#E8EEFF] px-2 py-0.5 rounded shrink-0">
+                      {item.score} pts
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="md:col-span-7 p-5 bg-white space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#14171C]/60">
+                  Side-by-Side Grounded Draft
+                </span>
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#E8EEFF] text-[#0032FF] font-medium">
+                  1 verified sentence highlighted
+                </span>
+              </div>
+              {demoPreviewMatches[0] && (
+                <div className="rounded-xl border border-black/10 p-4 text-sm leading-relaxed space-y-2.5 text-[#14171C]/85">
+                  <div className="text-xs text-[#14171C]/60 border-b border-black/8 pb-2 font-mono">
+                    Subject: Founding Engineering Intern — {demoPreviewMatches[0].record.startupName}
+                  </div>
+                  <p>Hi {demoPreviewMatches[0].record.founderName.split(" ")[0]},</p>
+                  <p>
+                    <span className="ai-highlight">
+                      I&apos;ve been building hands-on with TypeScript &amp; AI Agents and am interested in Developer Tools, which is why {demoPreviewMatches[0].record.startupName}&apos;s approach caught my eye.
+                    </span>
+                  </p>
+                  <p className="text-[#14171C]/70 text-xs">
+                    Your manual edits are always preserved, and test previews only ever go to your own email via Ethereal or local sandbox simulation.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="max-w-6xl mx-auto px-6 py-20">
-        <div className="max-w-2xl mb-12">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0032FF] mb-2">
-            How Sutra Works
-          </p>
-          <h2 className="font-editorial text-4xl sm:text-5xl text-[#14171C] leading-tight">
-            Built around honest overlap, not AI volume.
-          </h2>
-        </div>
-
-        <div className="grid md:grid-cols-4 gap-5">
+      {/* Workflow Overview */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 w-full">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             {
               icon: FileText,
               step: "01",
-              title: "Glass-Box CV Parsing",
-              desc: "Drop a PDF or TXT resume and answer two prompts. Watch exact colleges, stacks, and companies light up under 'What Sutra read'.",
+              title: "Review Extracted CV Facts",
+              desc: "Upload PDF/TXT/MD locally. Confirm extracted skills, college, and past orgs before anything touches a draft.",
             },
             {
               icon: Users,
               step: "02",
-              title: "Explainable Founder Ranking",
-              desc: "Score 44 verified Indian startup founders across 38 startups on shared alma mater, past orgs, tech stack, hub, and stage.",
+              title: "Transparent Ranking",
+              desc: "Canonical matching across institutions, tech stack, hub cities, and sectors with a clear point breakdown.",
             },
             {
               icon: Sparkles,
               step: "03",
-              title: "Side-by-Side Review",
-              desc: "Lock the body into a crisp 100-word note and isolate AI to one highlighted connection sentence beside the founder's full dossier.",
+              title: "Edit Without Overwrites",
+              desc: "Switch tones or regenerate hooks without wiping manual edits, complete with version history and Undo.",
             },
             {
-              icon: CheckCircle2,
+              icon: Lock,
               step: "04",
-              title: "Safe Test Send & Cadence",
-              desc: "Test-send to your own inbox via free Ethereal SMTP, schedule send windows, and manage Day 7/14/21 follow-ups.",
+              title: "Assignment-Safe Testing",
+              desc: "Real startup domains are blocked. Previews stay separate from manual outreach status and pipeline metrics.",
             },
           ].map((card) => (
             <div
               key={card.step}
-              className="rounded-2xl bg-white border border-black/5 p-6 shadow-xs flex flex-col justify-between"
+              className="rounded-2xl bg-white border border-black/8 p-5 space-y-3"
             >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-9 h-9 rounded-xl bg-[#E8EEFF] text-[#0032FF] flex items-center justify-center">
-                    <card.icon className="w-4 h-4" />
-                  </div>
-                  <span className="font-mono text-xs text-[#14171C]/40">{card.step}</span>
+              <div className="flex items-center justify-between">
+                <div className="w-8 h-8 rounded-lg bg-[#E8EEFF] text-[#0032FF] flex items-center justify-center">
+                  <card.icon className="w-4 h-4" />
                 </div>
-                <h3 className="text-base font-semibold text-[#14171C] mb-2">{card.title}</h3>
-                <p className="text-sm text-[#14171C]/65 leading-relaxed">{card.desc}</p>
+                <span className="font-mono text-xs text-[#14171C]/50">{card.step}</span>
               </div>
+              <h2 className="text-sm font-semibold text-[#14171C]">{card.title}</h2>
+              <p className="text-xs text-[#14171C]/65 leading-relaxed">{card.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Night Sky Footer CTA */}
-      <footer className="night-sky-footer text-white mt-auto">
-        <div className="max-w-4xl mx-auto px-6 py-16 text-center">
-          <h2 className="font-editorial text-4xl sm:text-5xl mb-4">
-            Start with one thoughtful batch of five founders.
-          </h2>
-          <p className="text-white/70 text-sm sm:text-base max-w-xl mx-auto mb-8">
-            Built for the Proofr Founding Tech Internship assignment. No paid API keys required, and real founders are strictly protected from accidental sends.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
+      {/* Privacy & Safety Footer */}
+      <footer className="mt-auto bg-white border-t border-black/8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-xs text-[#14171C]/65">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#0032FF]" />
+            <span>
+              <strong>Privacy & Safety:</strong> Profile data stays in your browser&apos;s LocalStorage; raw resume binaries are never persisted.
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
             <button
-              onClick={() => enterWorkspace("onboarding")}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0032FF] text-white text-sm font-medium hover:bg-[#1a47ff] transition cursor-pointer"
+              type="button"
+              onClick={() => startRealWorkspace("email-lab")}
+              className="text-[#0032FF] font-medium hover:underline cursor-pointer"
             >
-              Launch Sutra Workspace <ArrowRight className="w-4 h-4" />
+              Email & DNS Lab
             </button>
             <button
-              onClick={() => enterWorkspace("email-lab")}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 text-white text-sm font-medium border border-white/15 hover:bg-white/15 transition cursor-pointer"
+              type="button"
+              onClick={() => startRealWorkspace("directory")}
+              className="text-[#0032FF] font-medium hover:underline cursor-pointer"
             >
-              Inspect Email & MX Lab
+              Browse {startupsData.length} Founders
             </button>
           </div>
         </div>

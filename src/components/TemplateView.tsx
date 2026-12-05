@@ -1,19 +1,15 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { Check, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import { useOutreach } from "@/context/OutreachContext";
-import { applyTemplateVars, buildConnectionSentence } from "@/lib/emailComposer";
-
-const MERGE_TAGS = [
-  "{{first_name}}",
-  "{{startup}}",
-  "{{ai.connection}}",
-  "{{user.name}}",
-  "{{user.college}}",
-  "{{user.skills}}",
-  "{{target_role}}",
-];
+import {
+  applyTemplateVars,
+  buildConnectionSentence,
+  SUPPORTED_TEMPLATE_TOKENS,
+  validateTemplate,
+} from "@/lib/emailComposer";
+import { ModalDialog } from "./ModalDialog";
 
 export function TemplateView() {
   const {
@@ -29,11 +25,18 @@ export function TemplateView() {
   const [previewFounderId, setPreviewFounderId] = useState(
     rankedFounders[0]?.record.id ?? ""
   );
-  const [appliedCount, setAppliedCount] = useState<number | null>(null);
+  const [appliedNotice, setAppliedNotice] = useState<string | null>(null);
+  const [onlyUnedited, setOnlyUnedited] = useState(true);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const bodyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const previewMatch =
     rankedFounders.find((r) => r.record.id === previewFounderId) ?? rankedFounders[0];
+
+  const validation = useMemo(
+    () => validateTemplate(customTemplate.subject, customTemplate.body),
+    [customTemplate]
+  );
 
   const previewRendered = useMemo(() => {
     if (!previewMatch) return { subject: "", body: "", connection: "" };
@@ -80,7 +83,7 @@ export function TemplateView() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[#0032FF] mb-0.5">
@@ -91,49 +94,73 @@ export function TemplateView() {
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label className="inline-flex items-center gap-1.5 text-xs text-[#14171C]/75 cursor-pointer bg-white px-3 py-2 rounded-xl border border-black/10">
+            <input
+              type="checkbox"
+              checked={onlyUnedited}
+              onChange={(e) => setOnlyUnedited(e.target.checked)}
+            />
+            Preserve manually edited drafts
+          </label>
+
           <button
             type="button"
-            onClick={() => {
-              resetTemplateToDefault();
-              setAppliedCount(null);
-            }}
+            onClick={() => setResetConfirmOpen(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#14171C]/75 hover:bg-[#F3F5F8] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset Default
           </button>
+
           <button
             type="button"
-            onClick={() => setAppliedCount(reapplyTemplateToDrafts())}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0032FF] text-white text-xs font-semibold hover:bg-[#0028cc] transition cursor-pointer"
+            disabled={!validation.valid}
+            onClick={() => {
+              const updated = reapplyTemplateToDrafts(onlyUnedited);
+              setAppliedNotice(
+                updated > 0
+                  ? `Applied template to ${updated} ${onlyUnedited ? "unedited " : ""}draft${updated === 1 ? "" : "s"}.`
+                  : "No eligible drafts in Drafts bucket matched the selected preservation rule."
+              );
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0032FF] text-white text-xs font-semibold hover:bg-[#0028cc] disabled:opacity-40 transition cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Re-apply to Drafts
+            <RefreshCw className="w-3.5 h-3.5" /> Apply to Drafts
           </button>
         </div>
       </div>
 
-      {appliedCount !== null && (
+      {!validation.valid && (
+        <div
+          role="alert"
+          className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900 flex items-center gap-2"
+        >
+          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+          <span>
+            Unsupported template variables detected:{" "}
+            <strong className="font-mono">{validation.unsupportedTokens.join(", ")}</strong>. Remove or replace them with supported tokens below before applying.
+          </span>
+        </div>
+      )}
+
+      {appliedNotice && (
         <div
           role="status"
           className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs text-emerald-800 flex items-center gap-2"
         >
           <Check className="w-4 h-4 shrink-0" />
-          <span>
-            {appliedCount > 0
-              ? `Re-applied template across ${appliedCount} unscheduled ${appliedCount === 1 ? "draft" : "drafts"}.`
-              : "No unscheduled drafts in Drafts bucket to update."}
-          </span>
+          <span>{appliedNotice}</span>
         </div>
       )}
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 rounded-2xl bg-white border border-black/8 p-6 space-y-4 shadow-2xs">
+        <div className="lg:col-span-6 rounded-2xl bg-white border border-black/8 p-5 sm:p-6 space-y-4">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#14171C]/60 mb-2">
-              Click to Insert Merge Variable
+              Supported Merge Variables (click to insert)
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {MERGE_TAGS.map((tag) => (
+              {SUPPORTED_TEMPLATE_TOKENS.map((tag) => (
                 <button
                   key={tag}
                   type="button"
@@ -147,7 +174,7 @@ export function TemplateView() {
           </div>
 
           <div>
-            <label htmlFor="tpl-subject" className="block text-xs font-medium text-[#14171C]/65 mb-1.5">
+            <label htmlFor="tpl-subject" className="block text-xs font-medium text-[#14171C]/70 mb-1.5">
               Subject Template
             </label>
             <input
@@ -161,7 +188,7 @@ export function TemplateView() {
           </div>
 
           <div>
-            <label htmlFor="tpl-body" className="block text-xs font-medium text-[#14171C]/65 mb-1.5">
+            <label htmlFor="tpl-body" className="block text-xs font-medium text-[#14171C]/70 mb-1.5">
               Body Template
             </label>
             <textarea
@@ -177,7 +204,7 @@ export function TemplateView() {
           </div>
         </div>
 
-        <div className="lg:col-span-6 rounded-2xl bg-white border border-black/8 p-6 space-y-4 shadow-2xs">
+        <div className="lg:col-span-6 rounded-2xl bg-white border border-black/8 p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#0032FF] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Live Preview Against Directory
@@ -197,7 +224,7 @@ export function TemplateView() {
           </div>
 
           <div className="rounded-xl bg-[#FAFBFD] border border-black/8 p-5 space-y-3 text-sm">
-            <div className="font-mono text-xs text-[#14171C]/65 border-b border-black/5 pb-2.5">
+            <div className="font-mono text-xs text-[#14171C]/65 border-b border-black/8 pb-2.5">
               Subject: {previewRendered.subject}
             </div>
             <div className="whitespace-pre-wrap leading-relaxed text-[#14171C]/85">
@@ -206,6 +233,40 @@ export function TemplateView() {
           </div>
         </div>
       </div>
+
+      <ModalDialog
+        open={resetConfirmOpen}
+        onClose={() => setResetConfirmOpen(false)}
+        titleId="reset-tpl-title"
+        title="Reset Email Template?"
+        subtitle="Restores the default subject and body template without altering existing drafts."
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setResetConfirmOpen(false)}
+              className="px-4 py-2 rounded-xl text-xs font-medium text-[#14171C]/75 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                resetTemplateToDefault();
+                setAppliedNotice("Restored default template.");
+                setResetConfirmOpen(false);
+              }}
+              className="px-4 py-2 rounded-xl bg-[#0032FF] text-white text-xs font-semibold cursor-pointer"
+            >
+              Confirm Reset
+            </button>
+          </>
+        }
+      >
+        <p className="text-xs text-[#14171C]/75 leading-relaxed">
+          Your custom template edits will be replaced with the default concise template. Existing drafts remain untouched until you click Apply to Drafts.
+        </p>
+      </ModalDialog>
     </div>
   );
 }

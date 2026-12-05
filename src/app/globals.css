@@ -21,37 +21,29 @@
     background-color: #e8eeff;
     border-bottom: 1.5px solid #0032ff;
     color: #0b227a;
-    padding: 0 3px;
-    border-radius: 3px;
+    padding: 1px 4px;
+    border-radius: 4px;
   }
 
   .hatched-past {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(20, 23, 28, 0.04),
-      rgba(20, 23, 28, 0.04) 4px,
+      rgba(20, 23, 28, 0.05),
+      rgba(20, 23, 28, 0.05) 4px,
       transparent 4px,
       transparent 8px
     );
   }
+}
 
-  .sky-hero {
-    background: linear-gradient(
-      180deg,
-      #8fc1ff 0%,
-      #c6e0ff 38%,
-      #e8f1fc 72%,
-      #f3f5f8 100%
-    );
-  }
-
-  .night-sky-footer {
-    background: radial-gradient(
-      120% 100% at 50% 0%,
-      #162458 0%,
-      #0a1542 60%,
-      #060d2b 100%
-    );
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
