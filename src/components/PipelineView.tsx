@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Copy,
   ExternalLink,
   Kanban,
   Plus,
@@ -57,6 +58,7 @@ export function PipelineView() {
     commitPastChats,
     setActiveTab,
     setActiveDraftId,
+    showToast,
   } = useOutreach();
 
   const [viewLayout, setViewLayout] = useState<"list" | "kanban">("list");
@@ -377,6 +379,8 @@ export function PipelineView() {
 
                       <div className="flex flex-wrap items-center gap-2">
                         <select
+                          id={`pipeline-status-${draft.founderId}`}
+                          name={`outreachStatus-${draft.founderId}`}
                           aria-label={`Outreach status for ${match.record.founderName}`}
                           value={draft.status}
                           onChange={(e) =>
@@ -428,6 +432,7 @@ export function PipelineView() {
                           </label>
                           <input
                             id={`notes-${draft.founderId}`}
+                            name={`notes-${draft.founderId}`}
                             value={draft.notes}
                             onChange={(e) =>
                               updateDraftText(draft.founderId, { notes: e.target.value })
@@ -463,15 +468,34 @@ export function PipelineView() {
                                         })}`
                                       : " (dates start when Contacted)"}
                                   </span>
-                                  {fu.status === "queued" && !followUpsSuppressed && (
+                                  <div className="flex items-center gap-2">
                                     <button
                                       type="button"
-                                      onClick={() => dismissFollowUp(draft.founderId, fu.day)}
-                                      className="text-[11px] text-[#14171C]/60 hover:text-red-600 cursor-pointer"
+                                      aria-label={`Copy Day +${fu.day} follow-up`}
+                                      onClick={async () => {
+                                        try {
+                                          await navigator.clipboard.writeText(
+                                            `Subject: ${fu.subject}\n\n${fu.body}`
+                                          );
+                                          showToast(`Copied Day +${fu.day} follow-up draft.`);
+                                        } catch {
+                                          showToast("Clipboard unavailable.", "warn");
+                                        }
+                                      }}
+                                      className="inline-flex items-center gap-1 text-[11px] text-[#0032FF] hover:underline cursor-pointer"
                                     >
-                                      Dismiss
+                                      <Copy className="w-3 h-3" /> Copy
                                     </button>
-                                  )}
+                                    {fu.status === "queued" && !followUpsSuppressed && (
+                                      <button
+                                        type="button"
+                                        onClick={() => dismissFollowUp(draft.founderId, fu.day)}
+                                        className="text-[11px] text-[#14171C]/60 hover:text-red-600 cursor-pointer"
+                                      >
+                                        Dismiss
+                                      </button>
+                                    )}
+                                  </div>
                                 </div>
                                 <div className="font-mono text-[11px] text-[#14171C]/60 truncate">
                                   {fu.subject}
@@ -559,6 +583,8 @@ export function PipelineView() {
           </label>
           <textarea
             id="past-chats-input"
+            name="pastChatsInput"
+            data-autofocus
             rows={3}
             value={pastText}
             onChange={(e) => {
@@ -580,6 +606,8 @@ export function PipelineView() {
                 return (
                   <label key={m.founderId} className="flex items-center gap-2 cursor-pointer">
                     <input
+                      id={`past-chk-${m.founderId}`}
+                      name={`pastChat-${m.founderId}`}
                       type="checkbox"
                       checked={checked}
                       onChange={(e) =>

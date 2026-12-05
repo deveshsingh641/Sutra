@@ -20,6 +20,7 @@ export function TemplateView() {
     rankedFounders,
     profile,
     tone,
+    showToast,
   } = useOutreach();
 
   const [previewFounderId, setPreviewFounderId] = useState(
@@ -82,6 +83,10 @@ export function TemplateView() {
     );
   };
 
+  const previewWords = previewRendered.body.trim()
+    ? previewRendered.body.trim().split(/\s+/).length
+    : 0;
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -97,6 +102,8 @@ export function TemplateView() {
         <div className="flex flex-wrap items-center gap-2.5">
           <label className="inline-flex items-center gap-1.5 text-xs text-[#14171C]/75 cursor-pointer bg-white px-3 py-2 rounded-xl border border-black/10">
             <input
+              id="tpl-only-unedited"
+              name="preserveManualEdits"
               type="checkbox"
               checked={onlyUnedited}
               onChange={(e) => setOnlyUnedited(e.target.checked)}
@@ -117,11 +124,12 @@ export function TemplateView() {
             disabled={!validation.valid}
             onClick={() => {
               const updated = reapplyTemplateToDrafts(onlyUnedited);
-              setAppliedNotice(
+              const msg =
                 updated > 0
                   ? `Applied template to ${updated} ${onlyUnedited ? "unedited " : ""}draft${updated === 1 ? "" : "s"}.`
-                  : "No eligible drafts in Drafts bucket matched the selected preservation rule."
-              );
+                  : "No eligible drafts in Drafts bucket matched the selected preservation rule.";
+              setAppliedNotice(msg);
+              showToast(msg, updated > 0 ? "success" : "info");
             }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0032FF] text-white text-xs font-semibold hover:bg-[#0028cc] disabled:opacity-40 transition cursor-pointer"
           >
@@ -154,7 +162,7 @@ export function TemplateView() {
       )}
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 rounded-2xl bg-white border border-black/8 p-5 sm:p-6 space-y-4">
+        <div className="lg:col-span-6 min-w-0 rounded-2xl bg-white border border-black/8 card-elevated p-5 sm:p-6 space-y-4">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#14171C]/60 mb-2">
               Supported Merge Variables (click to insert)
@@ -179,6 +187,7 @@ export function TemplateView() {
             </label>
             <input
               id="tpl-subject"
+              name="templateSubject"
               value={customTemplate.subject}
               onChange={(e) =>
                 setCustomTemplate({ ...customTemplate, subject: e.target.value })
@@ -193,6 +202,7 @@ export function TemplateView() {
             </label>
             <textarea
               id="tpl-body"
+              name="templateBody"
               ref={bodyTextareaRef}
               rows={11}
               value={customTemplate.body}
@@ -204,16 +214,18 @@ export function TemplateView() {
           </div>
         </div>
 
-        <div className="lg:col-span-6 rounded-2xl bg-white border border-black/8 p-5 sm:p-6 space-y-4">
+        <div className="lg:col-span-6 min-w-0 rounded-2xl bg-white border border-black/8 card-elevated p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#0032FF] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Live Preview Against Directory
             </span>
             <select
+              id="tpl-preview-founder"
+              name="previewFounder"
               aria-label="Choose founder for live template preview"
               value={previewMatch?.record.id ?? ""}
               onChange={(e) => setPreviewFounderId(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-black/10 text-xs font-medium bg-white"
+              className="px-3 py-1.5 rounded-lg border border-black/10 text-xs font-medium bg-white max-w-full"
             >
               {rankedFounders.slice(0, 15).map((r) => (
                 <option key={r.record.id} value={r.record.id}>
@@ -223,11 +235,22 @@ export function TemplateView() {
             </select>
           </div>
 
-          <div className="rounded-xl bg-[#FAFBFD] border border-black/8 p-5 space-y-3 text-sm">
-            <div className="font-mono text-xs text-[#14171C]/65 border-b border-black/8 pb-2.5">
-              Subject: {previewRendered.subject}
+          <div className="rounded-xl bg-[#FAFBFD] border border-black/8 overflow-hidden text-sm">
+            <div className="px-4 py-3 bg-white border-b border-black/8 flex flex-wrap items-center justify-between gap-2">
+              <div className="font-mono text-xs text-[#14171C]/80 truncate">
+                Subject: {previewRendered.subject}
+              </div>
+              <span
+                className={`text-[11px] font-mono px-2 py-0.5 rounded-full border shrink-0 ${
+                  previewWords > 135
+                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                }`}
+              >
+                {previewWords} words
+              </span>
             </div>
-            <div className="whitespace-pre-wrap leading-relaxed text-[#14171C]/85">
+            <div className="p-4 sm:p-5 whitespace-pre-wrap leading-relaxed text-[#14171C]/85">
               {renderPreviewBody()}
             </div>
           </div>

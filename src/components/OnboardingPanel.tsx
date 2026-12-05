@@ -83,6 +83,7 @@ export function OnboardingPanel() {
     setActiveTab,
     rankedFounders,
     setSessionAttachment,
+    showToast,
   } = useOutreach();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -192,6 +193,7 @@ export function OnboardingPanel() {
     setUploadNotice(
       `Applied confirmed CV facts from ${pendingCv.fileName}. Only confirmed fields are used in drafts.`
     );
+    showToast(`Applied confirmed facts from ${pendingCv.fileName}.`);
     setPendingCv(null);
     setStagedAttachmentBytes(null);
   };
@@ -317,6 +319,8 @@ export function OnboardingPanel() {
         className="rounded-2xl bg-white border border-dashed border-[#0032FF]/35 hover:border-[#0032FF] px-5 py-4 flex flex-wrap items-center justify-between gap-4 cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0032FF]"
       >
         <input
+          id="cv-file-input"
+          name="cvFile"
           ref={fileInputRef}
           type="file"
           accept=".pdf,.txt,.md"
@@ -423,6 +427,8 @@ export function OnboardingPanel() {
             {pendingCv.nameGuess && (
               <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAFBFD] border border-black/8 cursor-pointer">
                 <input
+                  id="cv-chk-name"
+                  name="cvApplyName"
                   type="checkbox"
                   checked={reviewChoices.applyName}
                   onChange={(e) =>
@@ -437,6 +443,8 @@ export function OnboardingPanel() {
             {pendingCv.email && (
               <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAFBFD] border border-black/8 cursor-pointer">
                 <input
+                  id="cv-chk-email"
+                  name="cvApplyEmail"
                   type="checkbox"
                   checked={reviewChoices.applyEmail}
                   onChange={(e) =>
@@ -451,6 +459,8 @@ export function OnboardingPanel() {
             {pendingCv.colleges[0] && (
               <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAFBFD] border border-black/8 cursor-pointer">
                 <input
+                  id="cv-chk-college"
+                  name="cvApplyCollege"
                   type="checkbox"
                   checked={reviewChoices.applyCollege}
                   onChange={(e) =>
@@ -465,6 +475,8 @@ export function OnboardingPanel() {
             {pendingCv.cities[0] && (
               <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAFBFD] border border-black/8 cursor-pointer">
                 <input
+                  id="cv-chk-city"
+                  name="cvApplyCity"
                   type="checkbox"
                   checked={reviewChoices.applyCity}
                   onChange={(e) =>
@@ -570,7 +582,7 @@ export function OnboardingPanel() {
 
       {/* Split-Screen Profile Editor + Live Glass-Box Card */}
       <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-black/8 p-5 sm:p-6 space-y-5">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl bg-white border border-black/8 card-elevated p-5 sm:p-6 space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="prof-name" className="block text-xs font-medium text-[#14171C]/70 mb-1.5">
@@ -882,8 +894,8 @@ export function OnboardingPanel() {
         </div>
 
         {/* Right: Fact Provenance Card ("What Sutra read") */}
-        <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-6">
-          <div className="rounded-2xl bg-white border border-black/8 p-5 sm:p-6 space-y-5">
+        <div className="lg:col-span-5 min-w-0 space-y-4 lg:sticky lg:top-6">
+          <div className="rounded-2xl bg-white border border-black/8 card-elevated p-5 sm:p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-black/8 pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#0032FF]" />
@@ -997,6 +1009,7 @@ export function OnboardingPanel() {
                 else resetRealProfile();
                 setResetConfirmOpen(null);
                 setUploadNotice("Profile data cleared.");
+                showToast("Local profile data cleared.", "info");
               }}
               className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700 cursor-pointer"
             >

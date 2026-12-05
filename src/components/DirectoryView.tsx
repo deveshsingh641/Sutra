@@ -206,6 +206,8 @@ export function DirectoryView() {
           <div className="relative flex-1 min-w-[200px]">
             <Search className="w-4 h-4 text-[#14171C]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
+              id="dir-search"
+              name="dirSearch"
               aria-label="Search founders, startups, schools, stack, or connections"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -215,6 +217,8 @@ export function DirectoryView() {
           </div>
 
           <select
+            id="dir-sector"
+            name="dirSector"
             aria-label="Filter by sector"
             value={sectorFilter}
             onChange={(e) => setSectorFilter(e.target.value)}
@@ -228,6 +232,8 @@ export function DirectoryView() {
           </select>
 
           <select
+            id="dir-stage"
+            name="dirStage"
             aria-label="Filter by stage"
             value={stageFilter}
             onChange={(e) => setStageFilter(e.target.value)}
@@ -241,6 +247,8 @@ export function DirectoryView() {
           </select>
 
           <select
+            id="dir-city"
+            name="dirCity"
             aria-label="Filter by city"
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
@@ -254,6 +262,8 @@ export function DirectoryView() {
           </select>
 
           <select
+            id="dir-sort"
+            name="dirSort"
             aria-label="Sort founders"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortKey)}

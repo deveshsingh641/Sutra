@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Copy,
   Globe,
   Loader2,
   Search,
@@ -36,7 +37,7 @@ const MX_STATUS_LABELS: Record<
 };
 
 export function EmailLabView() {
-  const { rankedFounders, inspectedFounderId } = useOutreach();
+  const { rankedFounders, inspectedFounderId, showToast } = useOutreach();
 
   const initialRecord =
     rankedFounders.find((r) => r.record.id === inspectedFounderId)?.record ??
@@ -49,6 +50,39 @@ export function EmailLabView() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DnsVerifyResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const lookupSeqRef = useRef(0);
+
+  const runCheck = async (overrideFounderName?: string, overrideDomain?: string, overrideHint?: "small" | "growth") => {
+    const seq = ++lookupSeqRef.current;
+    const targetName = overrideFounderName ?? founderName;
+    const targetDomain = overrideDomain ?? domain;
+    const targetHint = overrideHint ?? teamHint;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          founderName: targetName,
+          domain: targetDomain,
+          teamSizeHint: targetHint,
+        }),
+      });
+      const data = await res.json();
+      if (seq !== lookupSeqRef.current) return;
+      if (!res.ok) {
+        setError(data.error || "Lookup failed.");
+        return;
+      }
+      setResult(data as DnsVerifyResult);
+    } catch {
+      if (seq !== lookupSeqRef.current) return;
+      setError("Network error while running DNS lookup.");
+    } finally {
+      if (seq === lookupSeqRef.current) setLoading(false);
+    }
+  };
 
   const handleSelectFounder = (id: string) => {
     setSelectedId(id);
@@ -61,32 +95,6 @@ export function EmailLabView() {
           ? "small"
           : "growth"
       );
-    }
-  };
-
-  const runCheck = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/verify-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          founderName,
-          domain,
-          teamSizeHint: teamHint,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Lookup failed.");
-        return;
-      }
-      setResult(data as DnsVerifyResult);
-    } catch {
-      setError("Network error while running DNS lookup.");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -107,7 +115,7 @@ export function EmailLabView() {
       </div>
 
       {/* Interactive Lookup Card */}
-      <div className="rounded-2xl bg-white border border-black/8 p-5 sm:p-6 space-y-5">
+      <div className="rounded-2xl bg-white border border-black/8 card-elevated p-5 sm:p-6 space-y-5">
         <div className="grid md:grid-cols-12 gap-3 items-end">
           <div className="md:col-span-4">
             <label htmlFor="lab-select" className="block text-xs font-medium text-[#14171C]/70 mb-1.5">
@@ -115,6 +123,7 @@ export function EmailLabView() {
             </label>
             <select
               id="lab-select"
+              name="labFounderSelect"
               value={selectedId}
               onChange={(e) => handleSelectFounder(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl border border-black/10 text-sm bg-white"
@@ -133,6 +142,7 @@ export function EmailLabView() {
             </label>
             <input
               id="lab-founder-name"
+              name="labFounderName"
               value={founderName}
               onChange={(e) => setFounderName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && runCheck()}
@@ -146,6 +156,7 @@ export function EmailLabView() {
             </label>
             <input
               id="lab-domain"
+              name="labDomain"
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && runCheck()}
@@ -158,7 +169,7 @@ export function EmailLabView() {
             <button
               type="button"
               disabled={loading}
-              onClick={runCheck}
+              onClick={() => runCheck()}
               className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0032FF] text-white text-xs font-semibold hover:bg-[#0028cc] transition cursor-pointer disabled:opacity-50"
             >
               {loading ? (
@@ -169,6 +180,32 @@ export function EmailLabView() {
               Run DNS Check
             </button>
           </div>
+        </div>
+
+        {/* 1-Click Benchmark Domains */}
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="text-[#14171C]/55 mr-1">Quick benchmarks:</span>
+          {[
+            { name: "Vivek Raghavan", domain: "sarvam.ai", hint: "growth" as const },
+            { name: "Soham Ganatra", domain: "composio.dev", hint: "small" as const },
+            { name: "Pranay Prateek", domain: "signoz.io", hint: "small" as const },
+            { name: "Harshil Mathur", domain: "razorpay.com", hint: "growth" as const },
+          ].map((preset) => (
+            <button
+              key={preset.domain}
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                setFounderName(preset.name);
+                setDomain(preset.domain);
+                setTeamHint(preset.hint);
+                runCheck(preset.name, preset.domain, preset.hint);
+              }}
+              className="font-mono px-2.5 py-1 rounded-lg bg-[#F3F5F8] hover:bg-[#E8EEFF] hover:text-[#0032FF] text-[#14171C]/75 border border-black/8 transition cursor-pointer disabled:opacity-50"
+            >
+              {preset.domain}
+            </button>
+          ))}
         </div>
 
         {error && (
@@ -279,9 +316,26 @@ export function EmailLabView() {
                         {cand.rationale}
                       </div>
                     </div>
-                    <span className="text-[11px] font-medium text-[#14171C]/75 bg-[#F3F5F8] px-2 py-0.5 rounded-md shrink-0">
-                      {cand.conventionTier}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[11px] font-medium text-[#14171C]/75 bg-[#F3F5F8] px-2 py-0.5 rounded-md">
+                        {cand.conventionTier}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Copy ${cand.email}`}
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(cand.email);
+                            showToast(`Copied ${cand.email} (unverified suggestion).`);
+                          } catch {
+                            showToast("Clipboard unavailable.", "warn");
+                          }
+                        }}
+                        className="p-1.5 rounded-lg border border-black/10 hover:bg-[#F3F5F8] text-[#14171C]/65 hover:text-[#14171C] cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -295,7 +349,7 @@ export function EmailLabView() {
       </div>
 
       {/* Honest Workflow & Cost Considerations */}
-      <div className="rounded-2xl bg-white border border-black/8 p-5 sm:p-6 space-y-4">
+      <div className="rounded-2xl bg-white border border-black/8 card-elevated p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-editorial text-2xl text-[#14171C]">

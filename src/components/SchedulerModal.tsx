@@ -55,12 +55,20 @@ function SchedulerModalInner({
   onConfirm,
   onCancelSchedule,
 }: Omit<SchedulerModalProps, "open">) {
-  // Mounted fresh whenever `open` becomes true, so unconfirmed edits discard cleanly on cancel
-  const [config, setConfig] = useState<SendScheduleConfig>(() => ({
-    ...initialConfig,
-    weekStartDate: initialConfig.weekStartDate || getDefaultWeekStartDate(),
-    windows: { ...initialConfig.windows },
-  }));
+  // Mounted fresh whenever `open` becomes true, clamping any stale past weekStartDate to today
+  const [config, setConfig] = useState<SendScheduleConfig>(() => {
+    const todayYmd = getDefaultWeekStartDate();
+    const rawDate = initialConfig.weekStartDate;
+    const safeDate =
+      rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && rawDate >= todayYmd
+        ? rawDate
+        : todayYmd;
+    return {
+      ...initialConfig,
+      weekStartDate: safeDate,
+      windows: { ...initialConfig.windows },
+    };
+  });
 
   const weekSlots = useMemo(() => buildCalendarWeekSlots(config), [config]);
   const validation = useMemo(() => validateScheduleConfig(config), [config]);
@@ -148,6 +156,7 @@ function SchedulerModalInner({
             </label>
             <select
               id="sched-tz"
+              name="scheduleTimezone"
               value={config.timezone}
               onChange={(e) =>
                 setConfig((prev) => ({ ...prev, timezone: e.target.value }))
@@ -162,7 +171,19 @@ function SchedulerModalInner({
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                setConfig((prev) => ({
+                  ...prev,
+                  weekStartDate: getDefaultWeekStartDate(),
+                }))
+              }
+              className="px-2.5 py-1 rounded-lg border border-black/10 bg-[#FAFBFD] hover:border-[#0032FF]/40 text-[11px] font-medium text-[#14171C]/80 cursor-pointer"
+            >
+              Today
+            </button>
             <button
               type="button"
               aria-label="Previous week"
@@ -177,6 +198,8 @@ function SchedulerModalInner({
               <ChevronLeft className="w-4 h-4" />
             </button>
             <input
+              id="sched-week-start"
+              name="weekStartDate"
               type="date"
               aria-label="Week start date"
               value={config.weekStartDate}
@@ -266,6 +289,8 @@ function SchedulerModalInner({
                 {/* Editable Start & End Times */}
                 <div className="flex items-center gap-1.5 shrink-0">
                   <select
+                    id={`sched-start-${slot.dayKey}`}
+                    name={`start-${slot.dayKey}`}
                     aria-label={`${slot.label} start time`}
                     disabled={!slot.enabled}
                     value={slot.startMinutes}
@@ -282,6 +307,8 @@ function SchedulerModalInner({
                   </select>
                   <span className="text-xs text-[#14171C]/45">–</span>
                   <select
+                    id={`sched-end-${slot.dayKey}`}
+                    name={`end-${slot.dayKey}`}
                     aria-label={`${slot.label} end time`}
                     disabled={!slot.enabled}
                     value={slot.endMinutes}

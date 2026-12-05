@@ -13,6 +13,7 @@ import {
   Paperclip,
   RefreshCw,
   Send,
+  SkipBack,
   SkipForward,
   Sparkles,
   Trash2,
@@ -296,6 +297,14 @@ export function MessagesView() {
     setOllamaNote(null);
   };
 
+  const skipToPrev = () => {
+    if (bucketList.length <= 1) return;
+    const prevIdx = (currentIndex - 1 + bucketList.length) % bucketList.length;
+    setActiveDraftId(bucketList[prevIdx].founderId);
+    setTestNotice(null);
+    setOllamaNote(null);
+  };
+
   const candidatePattern = currentMatch
     ? generateFounderEmailPatterns(
         currentMatch.record.founderName,
@@ -358,9 +367,29 @@ export function MessagesView() {
           </div>
 
           {currentDraft && bucketList.length > 0 && (
-            <span className="font-mono text-xs px-2.5 py-1 rounded-lg bg-white border border-black/10 text-[#14171C]/70">
-              {currentIndex + 1} of {bucketList.length}
-            </span>
+            <div className="inline-flex items-center rounded-xl bg-white border border-black/10 p-0.5">
+              <button
+                type="button"
+                aria-label="Previous founder draft"
+                disabled={bucketList.length <= 1}
+                onClick={skipToPrev}
+                className="p-1.5 rounded-lg text-[#14171C]/70 hover:bg-[#F3F5F8] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <SkipBack className="w-3.5 h-3.5" />
+              </button>
+              <span className="font-mono text-xs px-2 text-[#14171C]/75">
+                {currentIndex + 1} of {bucketList.length}
+              </span>
+              <button
+                type="button"
+                aria-label="Next founder draft"
+                disabled={bucketList.length <= 1}
+                onClick={skipToNext}
+                className="p-1.5 rounded-lg text-[#14171C]/70 hover:bg-[#F3F5F8] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <SkipForward className="w-3.5 h-3.5" />
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -636,6 +665,8 @@ export function MessagesView() {
                 {/* Genuine Session Attachment Controls */}
                 <div className="rounded-xl border border-black/8 p-3.5 bg-[#FAFBFD] space-y-2">
                   <input
+                    id="draft-attach-input"
+                    name="draftAttachment"
                     ref={attachInputRef}
                     type="file"
                     accept=".pdf,.txt,.md"

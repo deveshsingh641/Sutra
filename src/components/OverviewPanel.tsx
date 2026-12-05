@@ -427,8 +427,19 @@ export function OverviewPanel() {
                     <button
                       type="button"
                       onClick={() => {
-                        generateDrafts([m.record.id]);
-                        setActiveDraftId(m.record.id, "draft");
+                        const existing = drafts[m.record.id];
+                        if (existing) {
+                          const bucket =
+                            existing.status === "scheduled"
+                              ? "scheduled"
+                              : existing.status === "draft"
+                                ? "draft"
+                                : "contacted";
+                          setActiveDraftId(m.record.id, bucket);
+                        } else {
+                          generateDrafts([m.record.id]);
+                          setActiveDraftId(m.record.id, "draft");
+                        }
                         setActiveTab("messages");
                       }}
                       className="px-2.5 py-1.5 rounded-lg bg-[#14171C] text-white text-xs font-medium hover:bg-black cursor-pointer"
