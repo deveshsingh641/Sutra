@@ -261,7 +261,7 @@ export function LandingView() {
                   <span className="w-2.5 h-2.5 rounded-full bg-black/15" />
                 </div>
                 <span className="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white border border-black/8 text-[#14171C]/65 truncate">
-                  sutra.local / workspace · interactive preview
+                  sutra-weld.vercel.app / interactive preview
                 </span>
               </div>
 

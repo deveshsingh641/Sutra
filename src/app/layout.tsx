@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL ||
       (process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
-        : "http://localhost:3000")
+        : "https://sutra-weld.vercel.app")
   ),
   title: "Sutra — Cold Outreach for Indian Startups",
   description:

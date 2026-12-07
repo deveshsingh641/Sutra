@@ -194,7 +194,7 @@ export async function processTestPreview(
         delivered: true,
         mode: "mock",
         recipient,
-        messageId: "<mock-preview@sutra.local>",
+        messageId: "<mock-preview@sutra-weld.vercel.app>",
         previewUrl: "https://ethereal.email/message/mock-preview",
         attachmentIncluded: Boolean(parsedAttachment),
         timestamp,

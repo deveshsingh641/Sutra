@@ -258,7 +258,14 @@ export function EmailLabView() {
                 <div className="flex justify-between gap-2">
                   <span className="text-[#14171C]/60">Lookup Source & Time:</span>
                   <span className="font-mono text-[11px] text-[#14171C]/75 text-right">
-                    {result.lookupSource} · {new Date(result.checkedAtIso).toLocaleTimeString()}
+                    {result.lookupSource} ·{" "}
+                    {new Date(result.checkedAtIso).toLocaleTimeString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      second: "2-digit",
+                      timeZoneName: "short",
+                    })}
                   </span>
                 </div>
 

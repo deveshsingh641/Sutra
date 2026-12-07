@@ -36,13 +36,38 @@ export async function POST(request: Request) {
       );
     }
 
+    const rawBaseUrl = (process.env.OLLAMA_BASE_URL || "").trim().replace(/\/+$/, "");
+    if (!rawBaseUrl) {
+      return NextResponse.json(
+        {
+          available: false,
+          reason: "Optional Ollama endpoint (OLLAMA_BASE_URL) is not configured — keeping deterministic factual sentence.",
+        },
+        { status: 200 }
+      );
+    }
+
+    let endpointUrl: string;
+    try {
+      const parsedUrl = new URL(rawBaseUrl);
+      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+        throw new Error("Unsupported protocol");
+      }
+      endpointUrl = `${parsedUrl.origin}${parsedUrl.pathname.replace(/\/+$/, "")}/api/generate`;
+    } catch {
+      return NextResponse.json(
+        { available: false, reason: "Invalid OLLAMA_BASE_URL configuration." },
+        { status: 200 }
+      );
+    }
+
     const prompt = `Write ONE concise, natural, anti-hype sentence (max 28 words) for a cold email to ${founderName} at ${startupName} (${tagline}).
 STRICT RULE: ONLY reference these verified facts — do not invent any college, company, skill, or product familiarity:
 - Candidate: ${userHeadline || "applicant"}
 - Confirmed shared facts: ${safeFacts.join("; ")}
 Output only the single sentence, no quotes.`;
 
-    const res = await fetch("http://127.0.0.1:11434/api/generate", {
+    const res = await fetch(endpointUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

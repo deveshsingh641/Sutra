@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -104,6 +104,11 @@ export function MessagesView() {
 
   const ollamaSeqRef = useRef(0);
   const attachInputRef = useRef<HTMLInputElement | null>(null);
+  const latestDraftsRef = useRef(drafts);
+
+  useEffect(() => {
+    latestDraftsRef.current = drafts;
+  }, [drafts]);
 
   const bucketList = useMemo(() => {
     return Object.values(drafts).filter((d) => {
@@ -185,9 +190,9 @@ export function MessagesView() {
         reason?: string;
       };
 
-      // Guard against stale async responses or user switching/editing mid-flight
+      // Guard against stale async responses or live user edits/switches mid-flight
       if (seq !== ollamaSeqRef.current) return;
-      const latestDraft = drafts[targetFounderId];
+      const latestDraft = latestDraftsRef.current[targetFounderId];
       if (
         !latestDraft ||
         latestDraft.body !== initialBody ||
@@ -202,7 +207,7 @@ export function MessagesView() {
       if (!data.available || !data.sentence) {
         setOllamaNote(
           data.reason ||
-            "Local Ollama not detected on :11434 — keeping deterministic factual sentence."
+            "Optional Ollama integration is unavailable or unconfigured — keeping deterministic factual sentence."
         );
         return;
       }

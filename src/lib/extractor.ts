@@ -181,6 +181,12 @@ function findMatches(
         if (trimmedAlias === "go" && !/\b(Go|Golang|golang)\b/.test(text)) {
           continue;
         }
+        if (trimmedAlias === "ts" && !/\bTS\b/.test(text)) {
+          continue;
+        }
+        if (trimmedAlias === "js" && !/\bJS\b/.test(text)) {
+          continue;
+        }
         seen.add(entry.canonical);
         found.push({
           canonical: entry.canonical,
