@@ -1,107 +1,91 @@
-# Sutra — Local-First Indian Startup Discovery & Outreach Preparation
+# Sutra
 
-Sutra is a local-first startup discovery and cold-outreach preparation workspace built for the **Proofr Founding Full-Stack Tech. Internship** assignment, inspired by [mpped.com](https://mpped.com) and tailored to **startups in India**.
+**Production URL:** [https://sutra-weld.vercel.app/](https://sutra-weld.vercel.app/)  
+**Repository:** [https://github.com/deveshsingh641/Sutra](https://github.com/deveshsingh641/Sutra)
 
-**Zero paid API keys required.** Sutra runs locally or on serverless hosting using deterministic NLP/matching, Node.js DNS lookups, Ethereal test previews (explicit user-initiated only), and optional local Ollama inference.
+Sutra is a local-first Indian startup discovery and cold-outreach preparation platform built for the Proofr Founding Full-Stack Tech. Internship assignment, inspired by [mpped.com](https://mpped.com).
 
----
+## Project Overview
 
-## Core Features
+Candidates often send unverified generic outreach or AI-generated flattery that founders discard immediately. Sutra enforces a structured, fact-checked workflow:
 
-1. **Separated Demo Mode & Clean Real-Profile Mode**
-   - Starts in **Real Profile** mode with an empty candidate profile (`sutra_state_real_v2` in browser `localStorage`) so sample data never contaminates real drafts.
-   - **Demo Mode** (`sutra_state_demo_v2`) can be toggled explicitly from the Landing page or Workspace sidebar to explore pre-populated profiles (`Aarav Mehta` / `Diya Nair`).
-   - Includes one-click **Reset Profile** and **Delete All Local Data** confirmation dialogs.
-2. **Workspace Overview Dashboard**
-   - Displays live state-derived counts (Profile Completion %, Ranked Founders, Active Drafts, Scheduled Sandbox Actions, Test Previews Created, Real Replies), a Recommended Next Action banner, Top Relevance Matches, Upcoming Manual Follow-Up Reminders, and Recent Activity.
-3. **Background & Staged CV Extraction**
-   - Parses `.pdf`, `.txt`, and `.md` files (`POST /api/parse-cv` via `unpdf`) with validation for empty, oversized (>5 MB), unsupported, corrupted, and scanned/image-only PDFs, plus concurrency protection against stale uploads.
-   - Presents an interactive **Review Extracted Facts** panel before applying changes, and labels fact provenance (`Confirmed / Resume` vs `Inferred from Answers`).
-4. **Curated Indian Startups Database & Transparent Matching**
-   - **44 curated founder records across 38 Indian startups** (`src/data/startups.json`, curated `2026-12-05`) spanning Foundation AI, Agentic & Voice AI, Developer Tools, B2B SaaS, Fintech, and Consumer Tech.
-   - Canonical normalization (`IIT Bombay`, `Next.js`, `Bengaluru`, `Meta`) with word-boundary matching, stop-word filtering, exact-school vs broader-network distinction, deterministic tie-breaking, and a per-axis **Score Breakdown** (heuristic overlap points 0–100, never presented as a reply probability).
-   - Search, multi-facet filters, sorting (`Overlap Score`, `Startup A–Z`, `City`, `Stage`, `Sector`), active filter chips, filter-scoped batch selection, desktop table + mobile card layout, and slide-over/modal Dossiers.
-5. **Non-Destructive Email Drafting & Optional Local Ollama**
-   - Constrained ~100-word structure with one highlighted `ai.connection` sentence beside the founder's dossier.
-   - Switching tones (`Builder`, `Alumni`, `Curious`) updates only the connection sentence while preserving manual edits to subject and body, backed by **Undo** version history.
-   - Optional local **Ollama** polishing (`POST /api/ollama`) validates returned text against confirmed facts and protects against stale async responses overwriting newer manual edits.
-   - Template editor validates unsupported `{{tokens}}` and defaults to preserving manually edited drafts.
-6. **Assignment-Safe Previews, Attachments & Simulated Scheduling**
-   - **Strict Separation:** Creating an Ethereal Preview (`POST /api/send-test`) or logging a Sandbox Simulation updates `previewStatus` **without** marking the founder as `Contacted` or inflating real pipeline counts. Real startup domains and subdomains are blocked (`403`).
-   - **Genuine Session Attachments:** Supports attaching a `.pdf`/`.txt`/`.md` file (max 2 MB, held in session memory only, never persisted to `localStorage`) with explicit third-party consent before sending to Ethereal SMTP.
-   - **Calendar Scheduler (`Asia/Kolkata` default):** Uses real calendar dates, ISO timestamps, editable start and end times, past-window blocking, rescheduling, and cancellation. All scheduled items remain simulated planning records; Sutra never sends real emails automatically.
-7. **Outreach Pipeline & Email / DNS Lab**
-   - Table & Kanban Board views, real status transitions (`Draft`, `Scheduled (Sim)`, `Contacted`, `Replied`, `Completed`, `Archived`), activity history, notes, manual follow-up reminders with due dates suppressed upon reply/completion, and two-step confirmation for ambiguous Past Chats imports.
-   - **Email & DNS Lab** (`POST /api/verify-email`) inspects real MX, SPF, and DMARC records (handling RFC 7505 null MX `0 .`, priority `0`, and DNS timeouts), reports lookup source/timestamp/limitations, and displays unverified address syntax conventions without fake verification probabilities.
+1. **Separated Real and Demo Workspaces:** Real Profile (`sutra_state_real_v2`) starts blank; Demo Mode (`sutra_state_demo_v2`) provides pre-populated student presets (`Aarav Mehta` and `Diya Nair`) without contaminating real user drafts.
+2. **Staged CV Extraction:** Parses `.pdf`, `.txt`, and `.md` resumes (`POST /api/parse-cv` via `unpdf`), validates empty/oversized (>5 MB)/corrupted/scanned PDFs, prevents stale concurrent uploads, and stages extracted facts for explicit confirmation before updating profile state. Includes a one-click sample text CV test flow (`Test with Sample CV (.txt)`).
+3. **Curated Indian Startup Database & Deterministic Ranking:** Ranks **44 founder records across 38 Indian startups** (`src/data/startups.json`, curated `2026-12-05`) on canonical education, past company, tech stack, sector, interest, and hub overlap (0–100 heuristic points, never presented as a reply probability) with per-axis breakdowns.
+4. **Non-Destructive Drafting & Safe Preview Dispatch:** Constrained ~90–115 word emails with one highlighted grounded hook sentence. Tone toggles (`Builder`, `Alumni`, `Curious`) swap only the connection sentence while preserving manual edits, backed by Undo snapshots, session-memory resume attachments (max 2 MB with explicit third-party consent), calendar/timezone scheduling (`Asia/Kolkata` default, simulated only), and strict separation between preview status (`preview_created` / `sandbox_simulated` / `preview_failed`) and manual outreach status (`draft` / `scheduled` / `contacted` / `replied` / `completed` / `archived`).
+5. **Outreach Pipeline & DNS Verification Lab:** Table and 6-column Kanban views, follow-up due dates (`+7`, `+14`, `+21` days) suppressed upon reply or completion, two-step confirmation for ambiguous Past Chats imports, URL query state persistence (`?view=workspace&tab=...`), quick-jump command palette (`Cmd/Ctrl + K`), and live MX/SPF/DMARC inspection (`POST /api/verify-email`).
 
----
+## Architecture
 
-## Architecture Overview
+- **Framework:** Next.js `16.5.0` (App Router, Turbopack, `cacheComponents: true`, `partialPrefetching: true`), React `19.3.1`, TypeScript 5, Tailwind CSS `4.3.3`.
+- **State Management:** Pure reducer (`src/lib/outreachReducer.ts`) inside `OutreachContext` (`src/context/OutreachContext.tsx`) with versioned `localStorage` persistence (`src/lib/storage.ts`), v1 migration, corruption recovery, and URL route sync (`src/lib/routing.ts`). Raw resume binaries and full resume text are never written to `localStorage`.
+- **Metadata Routes:** Dynamic build-time OpenGraph PNG (`src/app/opengraph-image.tsx`) and SVG icon (`src/app/icon.svg`).
+- **API Endpoints (`src/app/api/`, rate-limited via `src/lib/rateLimit.ts`):**
+  - `POST /api/parse-cv`: Resume validation and extraction (`src/lib/cvParser.ts` + `unpdf`).
+  - `POST /api/verify-email`: Live UDP DNS + Google DoH (`dns.google`) MX, SPF, and DMARC checks handling MX priority `0` and RFC 7505 null MX (`0 .`) (`src/lib/dnsVerify.ts`).
+  - `POST /api/send-test`: Personal-email preview dispatch via Ethereal SMTP (`nodemailer`), local Sandbox simulation, or mock mode (`src/lib/testMailer.ts`), rejecting all startup domains/subdomains in `src/data/startups.json` with HTTP `403`.
+  - `POST /api/ollama`: Optional Open-weight sentence paraphrasing against verified shared facts when `OLLAMA_BASE_URL` is configured.
 
-- **Framework:** Next.js 16.5 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4.
-- **State Store:** Reducer-driven React Context (`src/lib/outreachReducer.ts` + `src/context/OutreachContext.tsx`) with versioned `localStorage` persistence (`src/lib/storage.ts`), v1 migration, and corruption recovery.
-- **API Routes (`src/app/api/`):**
-  - `POST /api/parse-cv` → `src/lib/cvParser.ts` (`unpdf`, rate-limited)
-  - `POST /api/verify-email` → `src/lib/dnsVerify.ts` (Node `dns.promises` + `dns.google` DoH fallback, rate-limited)
-  - `POST /api/send-test` → `src/lib/testMailer.ts` (`nodemailer` Ethereal / Sandbox / Mock, rate-limited, protected-domain guard)
-  - `POST /api/ollama` → local `127.0.0.1:11434` bridge (rate-limited, strict timeout + prompt grounding)
+## Setup
 
----
-
-## Installation & Running Locally
-
-No `.env` file or API keys are required.
+Use the hosted deployment directly at [https://sutra-weld.vercel.app/](https://sutra-weld.vercel.app/), or clone and build from source:
 
 ```bash
+git clone https://github.com/deveshsingh641/Sutra.git
+cd Sutra
 npm ci
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-### Production Build
-
-```bash
 npm run build
 npm run start
 ```
 
-### Demo Walkthrough
+For active development, run `npm run dev`.
 
-1. Open [http://localhost:3000](http://localhost:3000) and click **Explore Demo Workspace** (isolated Demo Mode) or **Start With Your Profile** (clean Real Profile).
-2. In **Background & CV**, upload a `.pdf`/`.txt` resume, review extracted facts, and click **Confirm & Apply to Profile**.
-3. In **Founders Pool**, filter/sort founders, inspect the **Score breakdown** inside a Dossier, select rows, and click **Generate drafts**.
-4. In **Messages**, edit the body, toggle tones (`Builder`/`Alumni`/`Curious`) to verify manual edits remain intact, optionally attach a CV with consent, run **Create Ethereal Preview** or **Run Sandbox Sim**, and test **Schedule (Sim)** with real dates.
-5. In **Outreach Tracker**, switch between **Table** and **Board**, test **Add Past Chats** with confirmation, or manually mark a founder **Contacted** / **Replied**.
-6. In **Email & MX Lab**, test `sarvam.ai` to inspect real MX/SPF/DMARC records alongside unverified address pattern conventions.
+## Configuration
 
----
+Sutra operates with zero required environment variables or paid API keys. Two optional variables control deployment URLs and LLM paraphrasing:
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `NEXT_PUBLIC_APP_URL` | No | `VERCEL_URL` or `https://sutra-weld.vercel.app` | Sets `metadataBase` for OpenGraph and social share tags. |
+| `OLLAMA_BASE_URL` | No | Unset (disabled) | Optional base URL (`https://...` or `http://...`) for an Ollama instance serving `/api/generate`. When unset, Sutra returns deterministic hooks without network delay. |
+
+## Deployment
+
+Sutra is deployed to production on Vercel at [https://sutra-weld.vercel.app/](https://sutra-weld.vercel.app/).
+
+- Import the GitHub repository into Vercel using the default Next.js framework preset (build command `npm run build`, output `.next`).
+- No database provisioning, secret manager keys, or third-party email OAuth credentials are required.
+- Static routes (`/`, `/icon.svg`, `/opengraph-image`, `/_not-found`) prerender at build time; API handlers (`/api/parse-cv`, `/api/verify-email`, `/api/send-test`, `/api/ollama`) execute as serverless Node.js functions.
 
 ## Testing
 
+Run static checks, the unit/integration suite, and the production build:
+
 ```bash
-# Lint, TypeScript check, automated unit/regression tests, and production build
 npm run lint
 npx tsc --noEmit
 npm test
 npm run build
 ```
 
-Automated regression coverage in `tests/core.test.ts` uses Node's built-in `node:test` runner with mocked PDF, DNS, and SMTP dependencies.
+- Automated tests in `tests/core.test.ts` execute with Node's native `node:test` runner using deterministic dependency injection for PDF parsing, DNS resolution, and SMTP transport.
+- End-to-end UI, API route, and responsive layout verification (`360x800` and `1440x900`) runs directly against the deployed production instance at [https://sutra-weld.vercel.app/](https://sutra-weld.vercel.app/).
 
----
+## Privacy & Safety Constraints
 
-## Privacy & Assignment-Safe Behavior
-
-- **Local-First Storage:** Profile details, drafts, and pipeline logs stay in browser `localStorage` (`sutra_state_real_v2` / `sutra_state_demo_v2`). Raw resume text and binary attachments are **never** persisted to `localStorage`.
-- **Safe Previews Only:** Sutra blocks every domain and subdomain in `src/data/startups.json` from preview delivery. Ethereal Previews transfer only the single preview payload to Ethereal's third-party test SMTP server upon explicit user action (and require explicit checkbox consent if a resume attachment is included).
-- **Simulated Scheduling:** Scheduling sets calendar planning timestamps locally and never triggers automated background emailing.
-
----
+- **No Live Founder Emails:** All startup domains and subdomains listed in `src/data/startups.json` are blocked server-side (`403`) in `src/lib/safety.ts`. Ethereal previews route strictly to the user's own personal address with explicit consent if attaching a resume binary.
+- **Session-Only Attachments:** Uploaded `.pdf`/`.txt`/`.md` attachments for previews stay strictly in React memory for the current tab session.
+- **Simulated Schedules:** Scheduled timestamps are local planning records; Sutra runs zero automated email senders or background jobs.
 
 ## Known Limitations
 
-- **Curated Snapshot Dataset:** The 44 founder / 38 startup dataset is a static curated snapshot (`curatedAt: 2026-12-05`) rather than a live-crawled database.
-- **No Multi-Device Sync / Real Mailbox OAuth:** Persistence is per-browser (`localStorage`), and actual cold emails must be copied or opened via `mailto:` from your own email client.
-- **DNS Cannot Confirm Mailboxes:** `Email & DNS Lab` verifies domain mail routing (`MX`, `SPF`, `DMARC`), not whether an individual founder inbox exists or rejects catch-all mail.
-- **Optional Ollama:** Requires a local Ollama instance on `127.0.0.1:11434` (`llama3.2`); unavailable in serverless deployments like Vercel.
+- **Curated Snapshot Dataset:** Contains 44 founders across 38 Indian startups (`curatedAt: 2026-12-05`) rather than a live-crawled feed.
+- **Per-Browser Persistence:** Profiles, drafts, and pipeline logs persist per browser via `localStorage` without multi-device cloud sync or Gmail/Outlook OAuth.
+- **DNS Verification Scope:** `/api/verify-email` checks domain-level routing (`MX`, `SPF`, `DMARC`), not individual mailbox existence or catch-all SMTP acceptance.
+
+## Contribution Guidelines
+
+1. Branch from `main` with focused, single-concern changes.
+2. Keep the zero-paid-API-key design, assignment safety domain blocklist, and strict Real vs. Demo profile isolation intact.
+3. Add or update unit tests in `tests/core.test.ts` for any domain logic, parser, scheduler, or security changes.
+4. Confirm `npm run lint`, `npx tsc --noEmit`, `npm test`, and `npm run build` pass before opening a pull request.
