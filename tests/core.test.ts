@@ -240,6 +240,16 @@ describe("canonicalization, extraction & matching engine", () => {
     assert.ok(res.companies.includes("BrowserStack"));
     assert.ok(res.skills.includes("TypeScript"));
     assert.ok(res.cities.includes("Bengaluru"));
+
+    const proseFalsePos = extractProfileFromText("Want to go explore ts and js ideas in Bangalore");
+    assert.equal(proseFalsePos.skills.includes("Go"), false);
+    assert.equal(proseFalsePos.skills.includes("TypeScript"), false);
+    assert.equal(proseFalsePos.skills.includes("JavaScript"), false);
+
+    const exactShortSkills = extractProfileFromText("Built systems with Go, TS, and JS");
+    assert.ok(exactShortSkills.skills.includes("Go"));
+    assert.ok(exactShortSkills.skills.includes("TypeScript"));
+    assert.ok(exactShortSkills.skills.includes("JavaScript"));
   });
 
   it("handles empty candidate profiles gracefully without fabricated overlap", () => {
